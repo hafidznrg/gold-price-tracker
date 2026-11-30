@@ -27,9 +27,9 @@ Spesifikasi rinci setiap workflow, kontrak antar job, perilaku saat gagal, dan k
 
 Hari-minggu cron Cloudflare memakai nama hari karena di Cloudflare `1` = Minggu. Bila Worker gagal dispatch, ia mengirim Telegram; bila Worker mati total, watchdog GitHub 23.15 WIB (tiba ±06 WIB esok) mengabarkan data kemarin yang belum masuk.
 
-Semua workflow yang menulis data memakai `concurrency: { group: data-write, cancel-in-progress: false }` di tingkat workflow, sehingga tidak pernah ada dua penulis bersamaan.
+Semua workflow yang menulis data memakai `concurrency: { group: data-write, cancel-in-progress: false }` di tingkat workflow, sehingga tidak pernah ada dua penulis bersamaan. Job yang membaca atau menulis state data (`plan`, `merge`, `backfill`, `decide`) memakai `actions/checkout` dengan `ref: ${{ github.ref }}`: ujung cabang saat job mulai, bukan SHA pemicu, karena run sebelumnya di grup yang sama bisa sudah push (D-80).
 
-> **Catatan concurrency:** GitHub hanya menyimpan **satu** run *pending* per grup. Jika tiga run menumpuk (mis. dua dispatch manual saat run terjadwal berjalan), run pending yang lebih lama dibatalkan. Jadwal ritel dan makro terpaut lebih dari 2 jam, jadi ini hanya relevan untuk run manual.
+> **Catatan concurrency:** GitHub hanya menyimpan **satu** run *pending* per grup. Jika tiga run menumpuk (mis. dua dispatch manual saat run terjadwal berjalan), run pending yang lebih lama dibatalkan. Sejak D-67 ritel dan makro dipicu bersamaan pukul 16.20 WIB (dua run, satu pending), jadi tumpukan ketiga paling mungkin dari dispatch manual atau cron cadangan GitHub yang terlambat.
 
 ## 2. Alur `scrape-retail`
 

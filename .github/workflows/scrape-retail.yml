@@ -47,6 +47,9 @@ jobs:
       has_work: ${{ steps.plan.outputs.has_work }}
     steps:
       - uses: actions/checkout@v4
+        # Ujung cabang, bukan SHA pemicu: run data-write sebelumnya bisa sudah push (D-80).
+        with:
+          ref: ${{ github.ref }}
       - uses: ./.github/actions/setup
       - id: plan
         run: >
@@ -109,6 +112,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        # Ujung cabang, bukan SHA pemicu: run data-write sebelumnya bisa sudah push (D-80).
+        with:
+          ref: ${{ github.ref }}
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@v4
         with:

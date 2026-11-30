@@ -739,3 +739,9 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - Panel "Spread % dari waktu ke waktu" dihapus; "Spread % per gramasi" memakai lebar penuh.
 - Chip "Pasangan populer": 5 pertama + "+n lainnya"; semua tampil bila pasangan aktif ada di luar 5 pertama.
 **Konsekuensi:** tidak ada lagi grafik tetap Antam LM vs Tabungan Emas; perbandingan spread antarbrand dari waktu ke waktu ada di Riwayat harga (Tampilkan: Spread). Navigator zoom menambah tinggi kartu (grafik 250/200 px + 210/170 px).
+
+### D-80 — Job penulis data checkout ujung cabang, bukan SHA pemicu (melengkapi WORKFLOWS §1)
+
+**Konteks:** 30 Nov 2026 16.20 WIB Cloudflare memicu `scrape-macro` dan `scrape-retail` bersamaan. Grup `data-write` membuat `scrape-retail` menunggu sampai `scrape-macro` selesai dan mem-push `f0f5de0`, tetapi `actions/checkout` tanpa `ref` mengambil SHA saat run dipicu (`1500ecf`). `merge` menulis `data/meta/runs/2026.jsonl` dan `status.json` di atas basis lama, lalu `git pull --rebase` konflik di kedua file; tiga percobaan gagal (run 46389518463, Issue #14). Biasanya tidak terlihat karena pada 16.20 `scrape-retail` jarang punya pekerjaan (UBS dan Lotus Archi sudah masuk 13.20); hari itu UBS belum terbit.
+**Keputusan:** job `plan` dan `merge` di `scrape-retail`/`scrape-macro`, serta `backfill` dan `decide` (quarantine), memakai `actions/checkout` dengan `ref: ${{ github.ref }}`, yaitu ujung cabang saat job mulai. Job `scrape` dan `notify` tidak diubah (tidak bergantung pada state data terbaru).
+**Konsekuensi:** karena run penulis data berurutan, `merge` selalu mulai dari commit data terbaru dan `pull --rebase` hanya menjadi jaring pengaman untuk push di luar grup (mis. commit kode). Run hasil "Re-run" juga memakai ujung cabang, bukan kode saat run pertama.
