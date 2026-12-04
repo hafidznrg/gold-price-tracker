@@ -375,3 +375,13 @@ date,source,brand,product,variant,weight_g,location,sell_price,buyback_price,sou
 2026-12-03,lotusarchi,lotusarchi,gold_bar,,25,,55870000,,,2026-12-03T06:21:11Z,47049229520-1,scrape
 2026-12-03,lotusarchi,lotusarchi,gold_bar,,50,,111613000,,,2026-12-03T06:21:11Z,47049229520-1,scrape
 2026-12-03,lotusarchi,lotusarchi,gold_bar,,100,,223147000,,,2026-12-03T06:21:11Z,47049229520-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,0.1,,307000,,,2026-12-04T06:21:03Z,47280498796-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,0.2,,605000,,,2026-12-04T06:21:03Z,47280498796-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,0.5,,1237000,,,2026-12-04T06:21:03Z,47280498796-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,1,,2308000,2190000,,2026-12-04T06:21:03Z,47280498796-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,2,,4615000,,,2026-12-04T06:21:03Z,47280498796-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,5,,11433000,,,2026-12-04T06:21:03Z,47280498796-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,10,,22811000,,,2026-12-04T06:21:03Z,47280498796-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,25,,56754000,,,2026-12-04T06:21:03Z,47280498796-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,50,,113381000,,,2026-12-04T06:21:03Z,47280498796-1,scrape
+2026-12-04,lotusarchi,lotusarchi,gold_bar,,100,,226684000,,,2026-12-04T06:21:03Z,47280498796-1,scrape
