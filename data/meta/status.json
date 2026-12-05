@@ -5,8 +5,8 @@
     "last_success_at": "2026-12-05T04:20:46Z",
     "last_data_date": "2026-12-05",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-05T04:21:06Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-05T04:21:06Z"
   },
   "hrtagold": {
     "last_run_id": "47460638178-1",
@@ -35,13 +35,13 @@
     "updated_at": "2026-12-05T01:21:24Z"
   },
   "lotusarchi": {
-    "last_run_id": "47333265509-1",
+    "last_run_id": "47488374467-1",
     "last_status": "success",
-    "last_success_at": "2026-12-04T12:20:53Z",
-    "last_data_date": "2026-12-04",
+    "last_success_at": "2026-12-05T06:20:53Z",
+    "last_data_date": "2026-12-05",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-04T12:21:41Z"
+    "updated_at": "2026-12-05T06:21:13Z",
+    "carry_over": false
   },
   "pegadaian": {
     "last_run_id": "47478079029-1",
@@ -49,17 +49,17 @@
     "last_success_at": "2026-12-05T04:20:42Z",
     "last_data_date": "2026-12-05",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-05T04:21:06Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-05T04:21:06Z"
   },
   "ubslifestyle": {
-    "last_run_id": "47333265509-1",
+    "last_run_id": "47488374467-1",
     "last_status": "success",
-    "last_success_at": "2026-12-04T12:21:00Z",
-    "last_data_date": "2026-12-04",
+    "last_success_at": "2026-12-05T06:20:40Z",
+    "last_data_date": "2026-12-05",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-04T12:21:41Z"
+    "updated_at": "2026-12-05T06:21:13Z",
+    "carry_over": false
   },
   "xaus": {
     "last_run_id": "47305540638-1",
