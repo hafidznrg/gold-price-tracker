@@ -1,11 +1,11 @@
 {
   "galeri24": {
-    "last_run_id": "47617379547-1",
+    "last_run_id": "47632544537-1",
     "last_status": "success",
-    "last_success_at": "2026-12-06T06:20:37Z",
+    "last_success_at": "2026-12-06T09:20:41Z",
     "last_data_date": "2026-12-06",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-06T06:21:14Z",
+    "updated_at": "2026-12-06T09:21:08Z",
     "carry_over": true
   },
   "hrtagold": {
@@ -40,8 +40,8 @@
     "last_success_at": "2026-12-06T06:20:52Z",
     "last_data_date": "2026-12-05",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-06T06:21:14Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-06T06:21:14Z"
   },
   "pegadaian": {
     "last_run_id": "47607688579-1",
@@ -58,8 +58,8 @@
     "last_success_at": "2026-12-05T12:20:52Z",
     "last_data_date": "2026-12-05",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-06T06:21:14Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-06T06:21:14Z"
   },
   "xaus": {
     "last_run_id": "47305540638-1",
