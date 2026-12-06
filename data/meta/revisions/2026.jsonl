@@ -2516,3 +2516,4 @@
 {"table":"price","row_key":"2026-12-05|ubslifestyle|ubs|gold_bar|2026|25|","field":"sell_price","old_value":"57321600","new_value":"57705500","run_id":"47519080275-1","revised_at":"2026-12-05T12:21:18Z","reason":"source_changed"}
 {"table":"price","row_key":"2026-12-05|ubslifestyle|ubs|gold_bar|2026|50|","field":"sell_price","old_value":"114240000","new_value":"115005000","run_id":"47519080275-1","revised_at":"2026-12-05T12:21:18Z","reason":"source_changed"}
 {"table":"price","row_key":"2026-12-05|ubslifestyle|ubs|gold_bar|2026|100|","field":"sell_price","old_value":"228323200","new_value":"229852200","run_id":"47519080275-1","revised_at":"2026-12-05T12:21:18Z","reason":"source_changed"}
+{"table":"price","row_key":"2026-12-06|pegadaian|pegadaian|gold_savings||0.01|","field":"source_updated_at","old_value":"2026-12-05T20:18:28+07:00","new_value":"2026-12-06T11:15:56+07:00","run_id":"47607688579-1","revised_at":"2026-12-06T04:21:07Z","reason":"source_changed"}
