@@ -1641,8 +1641,9 @@ date,series,frequency,value,unit,source,scraped_at,run_id,origin
 2026-11-23,xau_usd_oz,D,3651.4,USD/ozt,xaus,2026-11-24T09:21:29Z,45364193943-1,scrape
 2026-11-24,xau_usd_oz,D,3561.9,USD/ozt,xaus,2026-11-25T09:21:09Z,45584396831-1,scrape
 2026-11-25,xau_usd_oz,D,3535.8,USD/ozt,xaus,2026-11-26T09:21:30Z,45790989911-1,scrape
-2026-11-27,xau_usd_oz,D,3639.6,USD/ozt,xaus,2026-11-30T09:21:01Z,46389518468-1,scrape
-2026-11-30,xau_usd_oz,D,3665.8,USD/ozt,xaus,2026-12-01T09:21:29Z,46615404049-1,scrape
-2026-12-01,xau_usd_oz,D,3627.7,USD/ozt,xaus,2026-12-02T09:21:06Z,46849931621-1,scrape
-2026-12-02,xau_usd_oz,D,3679.5,USD/ozt,xaus,2026-12-03T09:21:20Z,47074977586-1,scrape
-2026-12-03,xau_usd_oz,D,3770.9,USD/ozt,xaus,2026-12-04T09:21:18Z,47305540638-1,scrape
+2026-11-27,xau_usd_oz,D,3650,USD/ozt,xaus,2026-12-07T09:21:11Z,47788875825-1,scrape
+2026-11-30,xau_usd_oz,D,3652.67,USD/ozt,xaus,2026-12-07T09:21:11Z,47788875825-1,scrape
+2026-12-01,xau_usd_oz,D,3604.69,USD/ozt,xaus,2026-12-07T09:21:11Z,47788875825-1,scrape
+2026-12-02,xau_usd_oz,D,3661.57,USD/ozt,xaus,2026-12-07T09:21:11Z,47788875825-1,scrape
+2026-12-03,xau_usd_oz,D,3733.81,USD/ozt,xaus,2026-12-07T09:21:11Z,47788875825-1,scrape
+2026-12-04,xau_usd_oz,D,3792.49,USD/ozt,xaus,2026-12-07T09:21:11Z,47788875825-1,scrape

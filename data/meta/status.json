@@ -18,12 +18,12 @@
     "updated_at": "2026-12-07T01:21:32Z"
   },
   "jisdor": {
-    "last_run_id": "47305540638-1",
+    "last_run_id": "47788875825-1",
     "last_status": "success",
-    "last_success_at": "2026-12-04T09:20:59Z",
-    "last_data_date": "2026-12-04",
+    "last_success_at": "2026-12-07T09:20:52Z",
+    "last_data_date": "2026-12-07",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-04T09:21:18Z"
+    "updated_at": "2026-12-07T09:21:11Z"
   },
   "logammulia": {
     "last_run_id": "47734882694-1",
@@ -40,8 +40,8 @@
     "last_success_at": "2026-12-07T06:20:55Z",
     "last_data_date": "2026-12-07",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-07T06:21:15Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-07T06:21:15Z"
   },
   "pegadaian": {
     "last_run_id": "47748528217-1",
@@ -58,15 +58,23 @@
     "last_success_at": "2026-12-07T06:20:49Z",
     "last_data_date": "2026-12-07",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-07T06:21:15Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-07T06:21:15Z"
+  },
+  "worldbank": {
+    "last_run_id": "47788875825-1",
+    "last_status": "success",
+    "last_success_at": "2026-12-07T09:20:45Z",
+    "last_data_date": "2026-11-01",
+    "consecutive_failures": 0,
+    "updated_at": "2026-12-07T09:21:11Z"
   },
   "xaus": {
-    "last_run_id": "47305540638-1",
+    "last_run_id": "47788875825-1",
     "last_status": "success",
-    "last_success_at": "2026-12-04T09:21:02Z",
-    "last_data_date": "2026-12-03",
+    "last_success_at": "2026-12-07T09:20:54Z",
+    "last_data_date": "2026-12-04",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-04T09:21:18Z"
+    "updated_at": "2026-12-07T09:21:11Z"
   }
 }

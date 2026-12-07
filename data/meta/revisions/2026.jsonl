@@ -2586,3 +2586,8 @@
 {"table":"price","row_key":"2026-12-07|pegadaian|pegadaian|gold_savings||0.01|","field":"sell_price","old_value":"23250","new_value":"23220","run_id":"47748528217-1","revised_at":"2026-12-07T04:21:07Z","reason":"source_changed"}
 {"table":"price","row_key":"2026-12-07|pegadaian|pegadaian|gold_savings||0.01|","field":"buyback_price","old_value":"22550","new_value":"22520","run_id":"47748528217-1","revised_at":"2026-12-07T04:21:07Z","reason":"source_changed"}
 {"table":"price","row_key":"2026-12-07|pegadaian|pegadaian|gold_savings||0.01|","field":"source_updated_at","old_value":"2026-12-06T19:06:45+07:00","new_value":"2026-12-07T10:35:11+07:00","run_id":"47748528217-1","revised_at":"2026-12-07T04:21:07Z","reason":"source_changed"}
+{"table":"macro","row_key":"2026-11-27|xau_usd_oz|D","field":"value","old_value":"3639.6","new_value":"3650","run_id":"47788875825-1","revised_at":"2026-12-07T09:21:11Z","reason":"source_changed"}
+{"table":"macro","row_key":"2026-11-30|xau_usd_oz|D","field":"value","old_value":"3665.8","new_value":"3652.67","run_id":"47788875825-1","revised_at":"2026-12-07T09:21:11Z","reason":"source_changed"}
+{"table":"macro","row_key":"2026-12-01|xau_usd_oz|D","field":"value","old_value":"3627.7","new_value":"3604.69","run_id":"47788875825-1","revised_at":"2026-12-07T09:21:11Z","reason":"source_changed"}
+{"table":"macro","row_key":"2026-12-02|xau_usd_oz|D","field":"value","old_value":"3679.5","new_value":"3661.57","run_id":"47788875825-1","revised_at":"2026-12-07T09:21:11Z","reason":"source_changed"}
+{"table":"macro","row_key":"2026-12-03|xau_usd_oz|D","field":"value","old_value":"3770.9","new_value":"3733.81","run_id":"47788875825-1","revised_at":"2026-12-07T09:21:11Z","reason":"source_changed"}
