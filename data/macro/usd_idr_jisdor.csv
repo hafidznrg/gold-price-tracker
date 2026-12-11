@@ -3284,3 +3284,4 @@ date,series,frequency,value,unit,source,scraped_at,run_id,origin
 2026-12-08,usd_idr_jisdor,D,18380,IDR/USD,bi,2026-12-09T09:21:13Z,48269648280-1,scrape
 2026-12-09,usd_idr_jisdor,D,18391,IDR/USD,bi,2026-12-09T09:21:13Z,48269648280-1,scrape
 2026-12-10,usd_idr_jisdor,D,18387,IDR/USD,bi,2026-12-10T09:21:33Z,48513471659-1,scrape
+2026-12-11,usd_idr_jisdor,D,18423,IDR/USD,bi,2026-12-11T09:21:41Z,48753082972-1,scrape
