@@ -5,16 +5,16 @@
     "last_success_at": "2026-12-10T12:20:59Z",
     "last_data_date": "2026-12-10",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-10T12:21:34Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-10T12:21:34Z"
   },
   "hrtagold": {
-    "last_run_id": "48544475414-1",
+    "last_run_id": "48689260520-1",
     "last_status": "success",
-    "last_success_at": "2026-12-10T12:20:48Z",
+    "last_success_at": "2026-12-11T01:20:38Z",
     "last_data_date": "2026-12-10",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-10T12:21:34Z",
+    "updated_at": "2026-12-11T01:21:37Z",
     "carry_over": false
   },
   "jisdor": {
@@ -26,12 +26,12 @@
     "updated_at": "2026-12-10T09:21:33Z"
   },
   "logammulia": {
-    "last_run_id": "48544475414-1",
+    "last_run_id": "48689260520-1",
     "last_status": "success",
-    "last_success_at": "2026-12-10T12:21:16Z",
-    "last_data_date": "2026-12-10",
+    "last_success_at": "2026-12-11T01:21:21Z",
+    "last_data_date": "2026-12-11",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-10T12:21:34Z",
+    "updated_at": "2026-12-11T01:21:37Z",
     "carry_over": false
   },
   "lotusarchi": {
@@ -40,8 +40,8 @@
     "last_success_at": "2026-12-10T12:20:59Z",
     "last_data_date": "2026-12-10",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-10T12:21:34Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-10T12:21:34Z"
   },
   "pegadaian": {
     "last_run_id": "48544475414-1",
@@ -49,8 +49,8 @@
     "last_success_at": "2026-12-10T12:20:56Z",
     "last_data_date": "2026-12-10",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-10T12:21:34Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-10T12:21:34Z"
   },
   "ubslifestyle": {
     "last_run_id": "48544475414-1",
@@ -58,8 +58,8 @@
     "last_success_at": "2026-12-10T12:20:55Z",
     "last_data_date": "2026-12-10",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-10T12:21:34Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-10T12:21:34Z"
   },
   "worldbank": {
     "last_run_id": "48513471659-1",
