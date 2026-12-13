@@ -1,21 +1,21 @@
 {
   "galeri24": {
-    "last_run_id": "49092026140-1",
+    "last_run_id": "49108741310-1",
     "last_status": "success",
-    "last_success_at": "2026-12-13T09:20:38Z",
+    "last_success_at": "2026-12-13T12:20:40Z",
     "last_data_date": "2026-12-13",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-13T09:21:03Z",
+    "updated_at": "2026-12-13T12:21:23Z",
     "carry_over": true
   },
   "hrtagold": {
-    "last_run_id": "49050509119-1",
+    "last_run_id": "49108741310-1",
     "last_status": "success",
-    "last_success_at": "2026-12-13T01:20:38Z",
+    "last_success_at": "2026-12-13T12:20:34Z",
     "last_data_date": "2026-12-12",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-13T01:22:00Z"
+    "updated_at": "2026-12-13T12:21:23Z",
+    "carry_over": false
   },
   "jisdor": {
     "last_run_id": "48753082972-1",
@@ -26,40 +26,40 @@
     "updated_at": "2026-12-11T09:21:41Z"
   },
   "logammulia": {
-    "last_run_id": "49050509119-1",
+    "last_run_id": "49108741310-1",
     "last_status": "success",
-    "last_success_at": "2026-12-13T01:21:27Z",
+    "last_success_at": "2026-12-13T12:20:59Z",
     "last_data_date": "2026-12-13",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-13T01:22:00Z"
+    "updated_at": "2026-12-13T12:21:23Z",
+    "carry_over": false
   },
   "lotusarchi": {
-    "last_run_id": "49076092898-1",
+    "last_run_id": "49108741310-1",
     "last_status": "success",
-    "last_success_at": "2026-12-13T06:20:47Z",
+    "last_success_at": "2026-12-13T12:20:40Z",
     "last_data_date": "2026-12-12",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-13T06:21:09Z"
+    "updated_at": "2026-12-13T12:21:23Z",
+    "carry_over": false
   },
   "pegadaian": {
-    "last_run_id": "49092026140-1",
+    "last_run_id": "49108741310-1",
     "last_status": "success",
-    "last_success_at": "2026-12-13T09:20:41Z",
+    "last_success_at": "2026-12-13T12:20:39Z",
     "last_data_date": "2026-12-13",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-13T09:21:03Z",
+    "updated_at": "2026-12-13T12:21:23Z",
     "carry_over": true
   },
   "ubslifestyle": {
-    "last_run_id": "49076092898-1",
+    "last_run_id": "49108741310-1",
     "last_status": "stale",
     "last_success_at": "2026-12-12T12:20:46Z",
     "last_data_date": "2026-12-12",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-13T06:21:09Z"
+    "updated_at": "2026-12-13T12:21:23Z",
+    "carry_over": false
   },
   "worldbank": {
     "last_run_id": "48753082972-1",
