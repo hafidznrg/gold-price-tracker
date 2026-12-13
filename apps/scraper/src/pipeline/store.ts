@@ -30,6 +30,7 @@ export const PATHS = {
   macro: (series: Series) => rel('data', 'macro', `${series}.csv`),
   spot: rel('data', 'macro', 'spot.json'),
   runs: (year: string) => rel('data', 'meta', 'runs', `${year}.jsonl`),
+  runsDir: rel('data', 'meta', 'runs'),
   revisions: (year: string) => rel('data', 'meta', 'revisions', `${year}.jsonl`),
   status: rel('data', 'meta', 'status.json'),
   rawDir: (source: ScraperId) => rel('data', 'raw', source),
@@ -154,6 +155,20 @@ export async function appendRuns(root: string, year: string, records: readonly R
   );
   const fresh = records.filter((r) => !seen.has(key(r)));
   if (fresh.length > 0) await writeFileAtomic(file, text + jsonl(fresh));
+}
+
+/** Semua RUN yang tercatat (semua tahun). */
+export async function readRuns(root: string): Promise<RunRecord[]> {
+  const files = (await listDir(absolute(root, PATHS.runsDir))).filter((f) =>
+    /^\d{4}\.jsonl$/.test(f),
+  );
+  const parts = await Promise.all(
+    files.map(async (f) => (await readText(absolute(root, PATHS.runs(f.slice(0, 4))))) ?? ''),
+  );
+  return parts
+    .flatMap((text) => text.split('\n'))
+    .filter((l) => l.trim() !== '')
+    .map((l) => RunRecord.parse(JSON.parse(l)));
 }
 
 export async function appendRevisions(root: string, year: string, records: readonly Revision[]) {

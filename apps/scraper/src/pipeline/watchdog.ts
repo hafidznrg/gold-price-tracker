@@ -1,7 +1,15 @@
-import { jakartaIso, type ScheduleWindow, type SourceStatusFile } from '@gold/schema';
+import {
+  isCarryOver,
+  jakartaDate,
+  jakartaIso,
+  type PriceRow,
+  type RunRecord,
+  type ScheduleWindow,
+  type SourceStatusFile,
+} from '@gold/schema';
 import type { ProjectConfig } from '../config';
 import { isExpectedDay } from './calendar';
-import { doneToday, succeededOn, targetDate } from './plan';
+import { doneToday, isMacroRunOf, succeededOn, targetDate } from './plan';
 
 // D-44 — alarm "data hari ini belum masuk". Cron GitHub rutin terlambat berjam-jam (D-45),
 // dan notify hanya berjalan bila scrape berjalan. Watchdog
@@ -44,16 +52,47 @@ export interface WatchdogResult {
   overdue: Overdue[];
 }
 
+/** Riwayat tersimpan, dipakai bila tanggal yang diperiksa sudah lewat (D-81). */
+export interface WatchdogHistory {
+  prices: readonly PriceRow[];
+  runs: readonly RunRecord[];
+}
+
+/**
+ * Data `date` ada di riwayat. `status.json` hanya menyimpan keadaan terakhir, jadi setelah run hari
+ * berikutnya masuk ia tidak bisa lagi menjawab untuk tanggal kemarin. Aturannya sama dengan status:
+ * ritel butuh harga tanggal itu yang bukan carry-over semua (D-66), makro butuh run sukses hari itu.
+ */
+function inHistory(
+  source: ProjectConfig['sources'][number],
+  date: string,
+  { prices, runs }: WatchdogHistory,
+): boolean {
+  if (source.kind === 'macro') {
+    return runs.some(
+      (r) =>
+        r.source === source.id &&
+        (r.status === 'success' || r.status === 'partial') &&
+        isMacroRunOf(r.finished_at, date),
+    );
+  }
+  const rows = prices.filter((r) => r.source === source.id && r.date === date);
+  const dated = rows.filter((r) => r.source_updated_at !== null);
+  return rows.length > 0 && !(dated.length > 0 && dated.every((r) => isCarryOver(r)));
+}
+
 export function watchdog(input: {
   event: string;
   schedule: string;
   config: ProjectConfig;
   status: SourceStatusFile;
+  history?: WatchdogHistory;
   now: Date;
 }): WatchdogResult {
-  const { config, status } = input;
+  const { config, status, history } = input;
   // Watchdog yang terlambat lewat tengah malam tetap memeriksa tanggal cron-nya (D-27).
   const date = targetDate(input.event, input.schedule, input.now);
+  const past = date < jakartaDate(input.now);
   const scope: WatchdogScope =
     input.event === 'schedule' ? (WATCHDOG_SCHEDULES[input.schedule.trim()] ?? 'all') : 'all';
 
@@ -73,7 +112,7 @@ export function watchdog(input: {
     // Ritel: harus ada data bertanggal hari itu. Makro: cukup run sukses hari itu, karena xaus
     // mencatat penutupan hari bursa sebelumnya.
     const ok = s.kind === 'macro' ? succeededOn(entry, date) : doneToday(entry, date);
-    if (ok) continue;
+    if (ok || (past && history !== undefined && inHistory(s, date, history))) continue;
     overdue.push({
       source: s.id,
       last_status: entry?.last_status ?? null,

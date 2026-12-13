@@ -6,6 +6,7 @@ import {
   isIsoDate,
   jakartaDate,
   Origin,
+  PriceSource,
   ScraperId,
   Slot,
   Workflow,
@@ -31,7 +32,7 @@ import {
 } from './pipeline/quarantine';
 import { describeRun, scrape } from './pipeline/scrape';
 import { formatWatchdog, watchdog, WATCHDOG_SCHEDULES } from './pipeline/watchdog';
-import { readMacro } from './pipeline/store';
+import { readMacro, readPrices, readRuns } from './pipeline/store';
 import { DEFAULT_USER_AGENT } from './probe/http';
 import { downloadGaleri24History } from './backfill/galeri24-download';
 import { BACKFILL_JOB_IDS, BACKFILL_TASKS, getBackfillJob } from './backfill';
@@ -214,11 +215,17 @@ const COMMANDS: Record<string, Command> = {
         Object.keys(WATCHDOG_SCHEDULES),
         'WATCHDOG_SCHEDULES',
       );
+      const retail = config.sources.filter((s) => s.enabled && s.kind !== 'macro');
+      const [runs, ...prices] = await Promise.all([
+        readRuns(rootDir),
+        ...retail.map((s) => readPrices(rootDir, PriceSource.parse(s.id))),
+      ]);
       const result = watchdog({
         event,
         schedule,
         config,
         status,
+        history: { runs, prices: prices.flat() },
         now: new Date(),
       });
       const text = formatWatchdog(result, str(values['actions-url']));

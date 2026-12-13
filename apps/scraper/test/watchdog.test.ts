@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { SourceStatusEntry } from '@gold/schema';
+import type { PriceRow, RunRecord, SourceStatusEntry } from '@gold/schema';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { loadConfig } from '../src/config';
@@ -229,6 +229,81 @@ describe('watchdog', () => {
       now: new Date('2026-11-17T15:00:00Z'),
     });
     expect(r.checked).not.toContain('lotusarchi');
+  });
+
+  describe('tiba esok hari, setelah data hari baru masuk (D-81)', () => {
+    // Memeriksa Rabu 11 Nov, tiba Kamis 12 Nov 13.20 WIB: status sudah berisi 12 Nov.
+    const late = new Date('2026-11-12T06:20:00Z');
+    const newer = entry({
+      last_data_date: '2026-11-12',
+      last_success_at: '2026-11-12T04:20:00Z',
+    });
+    const status = {
+      logammulia: newer,
+      ubslifestyle: newer,
+      pegadaian: newer,
+      galeri24: newer,
+      lotusarchi: newer,
+      hrtagold: newer,
+      xaus: entry({ last_success_at: '2026-11-12T09:21:00Z' }),
+      jisdor: entry({ last_success_at: '2026-11-12T09:21:00Z' }),
+    };
+    const price = (source: string, updated: string | null = null, date = '2026-11-11') =>
+      ({ source, date, source_updated_at: updated }) as unknown as PriceRow;
+    const run = (source: string, finished: string, st = 'success') =>
+      ({ source, status: st, finished_at: finished }) as unknown as RunRecord;
+    const prices = ['logammulia', 'ubslifestyle', 'lotusarchi', 'hrtagold']
+      .map((s) => price(s))
+      .concat(
+        price('pegadaian', '2026-11-11T10:30:00+07:00'),
+        price('galeri24', '2026-11-11T10:30:00+07:00'),
+      );
+    const runs = [run('xaus', '2026-11-11T09:21:00Z'), run('jisdor', '2026-11-11T09:21:00Z')];
+    const check = (history: { prices: PriceRow[]; runs: RunRecord[] }, now = late) =>
+      watchdog({ config, status, history, event: 'schedule', schedule: '15 16 * * *', now });
+
+    it('data tanggal itu ada di riwayat: tidak ada alarm', () => {
+      const r = check({ prices, runs });
+      expect(r.date).toBe('2026-11-11');
+      expect(r.checked).toEqual(expect.arrayContaining(['logammulia', 'galeri24', 'xaus']));
+      expect(r.overdue).toEqual([]);
+    });
+
+    it('data tanggal itu memang tidak ada: tetap alarm walau hari berikutnya masuk', () => {
+      const r = check({
+        prices: prices
+          .filter((p) => p.source !== 'logammulia')
+          .concat(price('logammulia', null, '2026-11-12')),
+        runs: [
+          run('xaus', '2026-11-11T09:21:00Z', 'failed'),
+          run('xaus', '2026-11-12T09:21:00Z'),
+          run('jisdor', '2026-11-10T17:18:00Z'), // 11 Nov 00.18 WIB = run 10 Nov yang terlambat
+        ],
+      });
+      expect(r.overdue.map((o) => o.source).sort()).toEqual(['jisdor', 'logammulia', 'xaus']);
+    });
+
+    it('harga tanggal itu hanya carry-over (D-66): tetap alarm', () => {
+      const r = check({
+        prices: prices
+          .filter((p) => p.source !== 'galeri24')
+          .concat(price('galeri24', '2026-11-10T18:38:00+07:00')),
+        runs,
+      });
+      expect(r.overdue.map((o) => o.source)).toEqual(['galeri24']);
+    });
+
+    it('tepat waktu: riwayat tidak menutupi status hari itu', () => {
+      const r = watchdog({
+        config,
+        status: { logammulia: entry({ last_status: 'failed' }) },
+        history: { prices, runs },
+        event: 'schedule',
+        schedule: '20 10 * * *',
+        now: new Date('2026-11-11T10:20:00Z'),
+      });
+      expect(r.overdue.map((o) => o.source)).toContain('logammulia');
+    });
   });
 
   it('formatWatchdog: null bila lengkap, daftar sumber bila terlambat', () => {

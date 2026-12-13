@@ -25,7 +25,7 @@ Spesifikasi rinci setiap workflow, kontrak antar job, perilaku saat gagal, dan k
 | `5 2,5,6,8,10,11,12,15,16 * * *` | 09.05 · 12.05 · 13.05 · 15.05 · 17.05 · 18.05 · 19.05 · 22.05 · 23.05 | `scrape-retail` primary siang · retry siang · `watchdog` siang · `scrape-retail` primary sore · retry sore (UBS, D-63) · `watchdog` sore · `scrape-retail` primary malam · retry malam · `watchdog` semua |
 | `40 9 * * MON-FRI` | 16.40 hari kerja | `scrape-macro` primary |
 
-Hari-minggu cron Cloudflare memakai nama hari karena di Cloudflare `1` = Minggu. Bila Worker gagal dispatch, ia mengirim Telegram; bila Worker mati total, watchdog GitHub 23.15 WIB (tiba ±06 WIB esok) mengabarkan data kemarin yang belum masuk.
+Hari-minggu cron Cloudflare memakai nama hari karena di Cloudflare `1` = Minggu. Bila Worker gagal dispatch, ia mengirim Telegram; bila Worker mati total, watchdog GitHub 23.15 WIB (tiba esok, ±06–15 WIB) mengabarkan data kemarin yang belum masuk. Karena `status.json` saat itu bisa sudah berisi hari baru, tanggal yang sudah lewat juga dicari di riwayat `data/prices/` dan `data/meta/runs/` (D-81).
 
 Semua workflow yang menulis data memakai `concurrency: { group: data-write, cancel-in-progress: false }` di tingkat workflow, sehingga tidak pernah ada dua penulis bersamaan. Job yang membaca atau menulis state data (`plan`, `merge`, `backfill`, `decide`) memakai `actions/checkout` dengan `ref: ${{ github.ref }}`: ujung cabang saat job mulai, bukan SHA pemicu, karena run sebelumnya di grup yang sama bisa sudah push (D-80).
 

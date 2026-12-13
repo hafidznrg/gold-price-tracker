@@ -142,8 +142,13 @@ const MACRO_DAY_FROM = '12:00';
 export function succeededOn(entry: SourceStatusEntry | undefined, today: string): boolean {
   if (entry === undefined || entry.last_success_at === null) return false;
   if (entry.last_status !== 'success' && entry.last_status !== 'partial') return false;
-  const at = jakartaIso(new Date(entry.last_success_at));
-  return at.slice(0, 10) === today && at.slice(11, 16) >= MACRO_DAY_FROM;
+  return isMacroRunOf(entry.last_success_at, today);
+}
+
+/** Run makro yang selesai pada `at` (ISO UTC) adalah milik tanggal WIB `date`. */
+export function isMacroRunOf(at: string, date: string): boolean {
+  const wib = jakartaIso(new Date(at));
+  return wib.slice(0, 10) === date && wib.slice(11, 16) >= MACRO_DAY_FROM;
 }
 
 /** Ada run sukses/partial yang selesai pada tanggal WIB `today`. */

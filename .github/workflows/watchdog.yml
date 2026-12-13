@@ -1,7 +1,8 @@
 name: watchdog
 run-name: ${{ inputs.schedule && format('watchdog (cron {0})', inputs.schedule) || 'watchdog' }}
 
-# D-44 — alarm "data hari ini belum masuk". Membaca data/meta/status.json dan mengirim Telegram
+# D-44 — alarm "data hari ini belum masuk". Membaca data/meta/status.json (dan riwayat
+# data/ untuk tanggal yang sudah lewat, D-81) dan mengirim Telegram
 # bila sumber yang diharapkan hari itu belum punya data, misalnya karena pemicu atau scrape gagal. Tidak menulis data. Run gagal (merah) bila alarm tidak bisa dikirim.
 
 on:
