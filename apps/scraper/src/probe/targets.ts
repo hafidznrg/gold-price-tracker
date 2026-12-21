@@ -215,7 +215,11 @@ export async function probeLogamMulia(ctx: ProbeContext): Promise<TargetOutput> 
   const { chromium } = await import('playwright-extra');
   const { default: stealth } = await import('puppeteer-extra-plugin-stealth');
   chromium.use(stealth());
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    channel: 'chromium',
+    args: ['--disable-blink-features=AutomationControlled'],
+  });
   try {
     const page = await browser.newPage({ locale: 'id-ID', timezoneId: 'Asia/Jakarta' });
     const started = Date.now();

@@ -30,7 +30,11 @@ const log: Record<string, unknown> = { started_at: new Date().toISOString(), url
 const save = (name: string, body: string) => writeFile(path.join(out, name), body);
 
 chromium.use(stealth());
-const browser = await chromium.launch({ headless: !values.headed });
+const browser = await chromium.launch({
+  headless: !values.headed,
+  channel: 'chromium',
+  args: ['--disable-blink-features=AutomationControlled'],
+});
 const page = await browser.newPage({ locale: 'id-ID', timezoneId: 'Asia/Jakarta' });
 const requests: { method: string; url: string; status?: number }[] = [];
 page.on('response', (r) => {
