@@ -5,8 +5,8 @@
     "last_success_at": "2026-12-22T04:21:07Z",
     "last_data_date": "2026-12-22",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-22T04:22:04Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-22T04:22:04Z"
   },
   "hrtagold": {
     "last_run_id": "50943582669-1",
@@ -26,22 +26,22 @@
     "updated_at": "2026-12-21T09:21:55Z"
   },
   "logammulia": {
-    "last_run_id": "50971063519-1",
+    "last_run_id": "50989216170-1",
     "last_status": "failed",
     "last_success_at": "2026-12-21T01:21:37Z",
     "last_data_date": "2026-12-21",
-    "consecutive_failures": 11,
-    "updated_at": "2026-12-22T04:22:04Z",
+    "consecutive_failures": 12,
+    "updated_at": "2026-12-22T06:21:50Z",
     "carry_over": false
   },
   "lotusarchi": {
-    "last_run_id": "50799240178-1",
+    "last_run_id": "50989216170-1",
     "last_status": "success",
-    "last_success_at": "2026-12-21T12:21:16Z",
-    "last_data_date": "2026-12-21",
+    "last_success_at": "2026-12-22T06:21:02Z",
+    "last_data_date": "2026-12-22",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-21T12:27:15Z"
+    "updated_at": "2026-12-22T06:21:50Z",
+    "carry_over": false
   },
   "pegadaian": {
     "last_run_id": "50971063519-1",
@@ -49,17 +49,17 @@
     "last_success_at": "2026-12-22T04:21:10Z",
     "last_data_date": "2026-12-22",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-22T04:22:04Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-22T04:22:04Z"
   },
   "ubslifestyle": {
-    "last_run_id": "50799240178-1",
+    "last_run_id": "50989216170-1",
     "last_status": "success",
-    "last_success_at": "2026-12-21T12:21:04Z",
-    "last_data_date": "2026-12-21",
+    "last_success_at": "2026-12-22T06:20:59Z",
+    "last_data_date": "2026-12-22",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-21T12:27:15Z"
+    "updated_at": "2026-12-22T06:21:50Z",
+    "carry_over": false
   },
   "worldbank": {
     "last_run_id": "50768662394-1",
