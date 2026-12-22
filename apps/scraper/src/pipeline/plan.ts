@@ -205,7 +205,7 @@ export function plan(input: PlanInput): PlanResult {
   const slot = slotOf(workflow, input.event, input.schedule);
   const inWorkflow = config.sources.filter((s) => s.workflow === workflow);
 
-  let candidates = inWorkflow.filter((s) => s.enabled);
+  let candidates = inWorkflow.filter((s) => s.enabled && !s.manual);
   const scheduled = slot === 'manual' ? undefined : scheduleOf(workflow, input.schedule);
   const windows = scheduled?.windows;
   const earlyWindows = scheduled?.early ?? [];

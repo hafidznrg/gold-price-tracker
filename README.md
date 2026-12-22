@@ -89,7 +89,7 @@ Kegagalan membuka satu Issue per sumber (label `pipeline-failure` dan `source:{i
 2. Tindakan per `error_code`:
    - Tanpa `error_code` (`stale`): sumber terlambat update. Biasanya pulih sendiri di slot berikutnya; bila perlu, jalankan scrape manual nanti.
    - `FETCH_HTTP`, `FETCH_TIMEOUT`: situs bermasalah atau sedang maintenance. Tunggu, lalu jalankan manual.
-   - `BLOCKED`: diblokir proteksi bot (paling mungkin Logam Mulia, D-26). Cek dengan workflow **probe**; bila terus terjadi, pertimbangkan *self-hosted runner*.
+   - `BLOCKED`: diblokir proteksi bot. Cek dengan workflow **probe**. Logam Mulia tidak lagi di-scrape dari Actions; datanya diisi dari browser biasa dengan `scrape --raw` (D-82).
    - `PARSE_ERROR`, `SCHEMA_INVALID`: struktur situs berubah. Ambil raw dari `data/raw/`, perbarui parser, fixture, dan uji, lalu jalankan manual.
    - `VALIDATION_FAILED`: data tidak masuk akal (mis. buyback ≥ jual, gramasi kurang). Periksa raw sebelum mengubah aturan, dan catat perubahan aturan di DECISIONS.md.
 3. Issue `Pipeline gagal: merge` berarti data run itu tidak ter-commit (mis. push ditolak). Jalankan ulang run tersebut.

@@ -751,3 +751,12 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 **Konteks:** cron cadangan `15 16 * * *` (23.15 WIB) kini tiba 05.40–15.15 WIB esok. Ia memeriksa tanggal cron-nya (D-27), tetapi `status.json` hanya menyimpan keadaan terakhir: begitu data hari baru masuk, `last_data_date` tidak lagi sama dengan tanggal itu dan sumber dilaporkan "belum masuk". Untuk data 7–12 Des 2026, enam run cadangan berturut-turut mengirim alarm palsu, padahal watchdog Cloudflare 23.20 WIB pada malam yang sama menyatakan semua sumber lengkap.
 **Keputusan:** bila tanggal yang diperiksa sudah lewat (WIB) dan status tidak memenuhinya, watchdog mencari di riwayat: ritel = ada baris `data/prices/` bertanggal itu yang tidak semuanya carry-over (D-66); makro = ada run `success`/`partial` di `data/meta/runs/` yang selesai pada tanggal itu sejak 12.00 WIB. Watchdog pada hari yang sama tidak berubah.
 **Konsekuensi:** run cadangan hanya berbunyi bila data tanggal itu memang tidak ada. Alarm carry-over di hari tanpa harga baru (mis. Galeri24 Minggu 6 Des) tetap ada.
+
+### D-82 — Logam Mulia tidak lagi di-scrape otomatis; diisi lewat browser biasa (mengubah D-26, mencabut pemicu D-40)
+
+**Konteks:** sejak 21 Des 2026 (antara 08.21 dan 19.26 WIB) seluruh run `logammulia` ditolak Akamai dengan HTTP 403: 14 run berturut-turut di Azure dan AWS, dengan image runner dan kode yang sama seperti run sukses terakhir. Mengganti channel Chromium (`e6f7a9c`) tidak berpengaruh, dan scraper publik lain dengan browser berbeda juga mulai mendapat 403 dari Actions pada 22 Des. Di browser biasa dari IP rumah halaman tetap terbuka, dengan struktur yang tidak berubah.
+**Keputusan (pemilik, 22 Des 2026):**
+- `manual: true` di `config/sources.yml`: `plan` tidak menjadwalkan sumber ini, tetapi watchdog tetap memberi alarm bila data hari itu belum masuk. Pemicu `workflow_run` di `retry-logammulia.yml` dicabut.
+- Data harian dibaca dari halaman yang dibuka di browser biasa (tanpa stealth), sekali sehari, lalu dimasukkan dengan `scrape --source logammulia --raw <file> --raw-sha256 <hash>` dan `merge`. Parser dan validasi sama; hash dihitung di halaman agar salinan pasti utuh.
+- Tidak memakai proxy, rotasi IP, atau penyamaran tambahan. Bila browser biasa juga ditolak, berhenti dan jangan mencoba ulang.
+**Konsekuensi:** data Logam Mulia bergantung pada komputer pemilik. Hari yang terlewat hanya bisa ditambal untuk 1 g dari grafik (maks. 6 bulan). Solusi jangka panjang tetap akses resmi dari Antam (D-24).

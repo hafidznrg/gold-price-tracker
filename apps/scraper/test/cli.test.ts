@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -45,6 +48,37 @@ describe('cli', () => {
     expect(await main(['merge', '--root', ROOT, '--in', ROOT, '--expected', 'tokopedia'])).toBe(
       EXIT.USAGE,
     );
+  });
+
+  it('scrape --raw: isi file dipakai tanpa fetch, dan ditolak bila SHA-256 tidak cocok (D-82)', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'raw-'));
+    try {
+      const file = path.join(dir, 'raw.json');
+      const out = path.join(dir, 'out');
+      // Bukan raw yang sah: parser menolaknya, bukti bahwa isi file sampai ke parser.
+      const body = '{"text":1}';
+      await writeFile(file, `${body}\n`);
+      const sha = createHash('sha256').update(body).digest('hex');
+      const args = [
+        'scrape',
+        '--root',
+        ROOT,
+        '--source',
+        'logammulia',
+        '--out',
+        out,
+        '--raw',
+        file,
+      ];
+      expect(await main(args)).toBe(EXIT.USAGE);
+      expect(await main([...args, '--raw-sha256', 'a'.repeat(64)])).toBe(EXIT.USAGE);
+      expect(error.mock.calls.join('\n')).toContain('tidak cocok');
+      expect(await main([...args, '--raw-sha256', sha])).toBe(EXIT.FAILED);
+      const run = JSON.parse(await readFile(path.join(out, 'run.json'), 'utf8'));
+      expect(run).toMatchObject({ status: 'failed', error_code: 'PARSE_ERROR' });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('plan mencetak slot dan sumber', async () => {

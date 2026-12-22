@@ -4,10 +4,10 @@ name: retry-logammulia
 # atau gangguan jaringan, picu ulang scrape-retail (sources=logammulia) beberapa kali dengan jeda.
 # Tiap run baru mendapat runner (dan IP) baru. Workflow ini tidak menulis data sendiri.
 
+# Pemicu otomatis (`workflow_run` pada scrape-retail) dicabut di D-82: seluruh runner diblokir Akamai
+# dan sumbernya diisi manual. Tersisa pemicu manual.
+
 on:
-  workflow_run:
-    workflows: [scrape-retail]
-    types: [completed]
   workflow_dispatch:
     inputs:
       attempts:

@@ -14,7 +14,7 @@ Spesifikasi rinci setiap workflow, kontrak antar job, perilaku saat gagal, dan k
 | `quarantine.yml` | Manual | Setujui/tolak baris yang ditahan | Ya | 1 |
 | `backfill.yml` | Manual | Isi histori sekali jalan | Ya | 1–2 |
 | `scrape-macro.yml` | Pemicu Cloudflare 16.20 WIB hari kerja (D-67); cron GitHub cadangan 16.45 WIB (D-46); manual | XAU/USD, USD/IDR, refresh bulanan World Bank | Ya | 2 |
-| `retry-logammulia.yml` | Selesainya run terjadwal atau dari pemicu Cloudflare `scrape-retail`, manual | Picu ulang `scrape-retail` untuk `logammulia` bila gagal karena blokir/jaringan (D-40) | Tidak (lewat `scrape-retail`) | 1 |
+| `retry-logammulia.yml` | Manual saja sejak D-82 | Picu ulang `scrape-retail` untuk `logammulia` bila gagal karena blokir/jaringan (D-40) | Tidak (lewat `scrape-retail`) | 1 |
 | `watchdog.yml` | Pemicu Cloudflare 17.20 WIB (jendela `day` + `midday`) & 23.20 WIB (semua sumber) (D-67); cron GitHub cadangan 23.15 WIB (D-46); manual | Telegram bila data hari itu belum masuk (D-44) | Tidak | 1 |
 | `freshness.yml` | Cron 22.15 WIB harian | Deteksi sumber/workflow yang berhenti | Tidak (hanya Issue) | 5 |
 
@@ -412,6 +412,8 @@ jobs:
 
 ### 3.9 `retry-logammulia.yml`
 
+**Sejak D-82 pemicu `workflow_run` dicabut; tersisa pemicu manual.** Rancangan semula:
+
 D-40. Pemicu `workflow_run` (`scrape-retail`, `completed`) dan manual (input `attempts` = 3, `wait_minutes` = 30). `permissions: { actions: write, contents: read }`, `concurrency: retry-logammulia` (antre, tidak membatalkan). Job hanya berjalan bila run pemicu ber-event `schedule` atau berjudul `scrape-retail (cron …)` (dari pemicu Cloudflare, D-45), sehingga run hasil dispatch (termasuk dari workflow ini) tidak memicu putaran baru.
 
 Langkahnya membaca `data/meta/runs/{yyyy}.jsonl` dari `main` lewat API lalu menjalankan `.github/scripts/logammulia-retry-check.mjs`. Coba ulang hanya bila run `logammulia` terakhir:
@@ -440,7 +442,7 @@ Pesan Telegram berisi: sumber, status, `error_code`, ringkasan pesan, tautan run
 
 | Skenario | Hasil |
 | --- | --- |
-| Satu sumber diblokir | Job matrix sumber itu merah; sumber lain tetap ditulis; Issue + Telegram. Logam Mulia: `retry-logammulia.yml` mencoba ulang ≤ 3× per hari dengan jeda 30 menit (D-40) |
+| Satu sumber diblokir | Job matrix sumber itu merah; sumber lain tetap ditulis; Issue + Telegram. Logam Mulia tidak lagi dijadwalkan; diisi lewat browser biasa (D-82) |
 | Situs belum update di slot primary | Kode 3, tidak menulis; slot retry mencoba lagi |
 | Lonjakan harga > 10% | Baris ke karantina, sisanya ditulis; Issue `quarantine` |
 | Struktur HTML berubah | `PARSE_ERROR`/`SCHEMA_INVALID`, tidak menulis; raw tersimpan untuk perbaikan + `reparse` |

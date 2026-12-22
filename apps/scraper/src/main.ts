@@ -9,6 +9,7 @@ import {
   PriceSource,
   ScraperId,
   Slot,
+  utcIso,
   Workflow,
   type Trigger,
 } from '@gold/schema';
@@ -32,7 +33,9 @@ import {
 } from './pipeline/quarantine';
 import { describeRun, scrape } from './pipeline/scrape';
 import { formatWatchdog, watchdog, WATCHDOG_SCHEDULES } from './pipeline/watchdog';
-import { readMacro, readPrices, readRuns } from './pipeline/store';
+import { readMacro, readPrices, readRuns, sha256 } from './pipeline/store';
+import { getScraper } from './sources';
+import type { SourceScraper } from './sources/types';
 import { DEFAULT_USER_AGENT } from './probe/http';
 import { downloadGaleri24History } from './backfill/galeri24-download';
 import { BACKFILL_JOB_IDS, BACKFILL_TASKS, getBackfillJob } from './backfill';
@@ -132,10 +135,15 @@ const COMMANDS: Record<string, Command> = {
       date: { type: 'string' },
       /** `true` = percobaan awal (D-67): `stale` tidak memicu alarm. */
       early: { type: 'string' },
+      /** Isi raw dari file, tanpa fetch: halaman dibaca orang/Claude di browser biasa (D-82). */
+      raw: { type: 'string' },
+      /** Wajib bersama --raw: SHA-256 isi yang dihitung di halaman, agar salinan pasti utuh. */
+      'raw-sha256': { type: 'string' },
     },
     run: async (values) => {
       const rootDir = requireRoot(values);
       const source = parseEnum(ScraperId, values.source, '--source');
+      const scraper = values.raw === undefined ? undefined : await rawFileScraper(source, values);
       const run = await scrape({
         root: rootDir,
         source,
@@ -146,6 +154,7 @@ const COMMANDS: Record<string, Command> = {
         userAgent: process.env.SCRAPER_USER_AGENT || DEFAULT_USER_AGENT,
         date: targetDateOption(values.date),
         early: str(values.early) === 'true',
+        scraper,
       });
       console.log(describeRun(run));
       return run.exit_code;
@@ -517,6 +526,25 @@ function requireRoot(values: Record<string, unknown>): string {
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+/** Modul sumber dengan `fetchRaw` diganti isi file `--raw` (JSON); parse dan validasi tetap (D-82). */
+async function rawFileScraper(
+  source: ScraperId,
+  values: Record<string, unknown>,
+): Promise<SourceScraper> {
+  const base = getScraper(source);
+  if (!base) throw new UsageError(`modul scraper ${source} belum diimplementasikan`);
+  const body = (await readFile(requireAbsolute(values.raw, '--raw'), 'utf8')).trim();
+  const expected = str(values['raw-sha256']).toLowerCase();
+  const actual = sha256(Buffer.from(body, 'utf8'));
+  if (actual !== expected) {
+    throw new UsageError(`--raw-sha256 tidak cocok: isi file ${actual}, diharapkan ${expected}`);
+  }
+  return {
+    ...base,
+    fetchRaw: async () => ({ body, contentType: 'application/json', fetchedAt: utcIso() }),
+  };
+}
 
 /**
  * `--event`/`--schedule`, atau cron tiruan dari `--emulate` (D-45): run dispatch dari pemicu

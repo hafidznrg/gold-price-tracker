@@ -17,7 +17,12 @@ import {
 } from '../src/pipeline/plan';
 import { ROOT } from './helpers';
 
-const config: ProjectConfig = await loadConfig(ROOT);
+const repo: ProjectConfig = await loadConfig(ROOT);
+/** Tanpa penanda `manual` (D-82), agar aturan jendela `day` tetap teruji untuk Logam Mulia. */
+const config: ProjectConfig = {
+  ...repo,
+  sources: repo.sources.map((s) => ({ ...s, manual: undefined })),
+};
 /**
  * Konfigurasi uji: UBS dan Pegadaian aktif, Logam Mulia nonaktif. Pegadaian dipaksa berjendela
  * `midday` agar perilaku jendela malam tetap teruji (D-46); `midday` dan `any` diuji terpisah (D-42).
@@ -470,6 +475,14 @@ describe('jadwal Cloudflare D-67 (konfigurasi asli, Sabtu 14 Nov 2026)', () => {
       logammulia: 'day',
       hrtagold: 'day',
     });
+  });
+
+  it('sumber `manual` tidak pernah dijadwalkan, termasuk saat sapuan 19.20 (D-82)', () => {
+    expect(repo.sources.filter((s) => s.manual).map((s) => s.id)).toEqual(['logammulia']);
+    const sweep = plan(input({ config: repo, schedule: '20 12 * * *', now: at('19:20') }));
+    expect(sweep.sources).toEqual(ALL.filter((s) => s !== 'logammulia'));
+    const all = { config: repo, event: 'workflow_dispatch', schedule: '', now: at('19:20') };
+    expect(plan(input(all)).sources).not.toContain('logammulia');
   });
 
   it('08.20: Logam Mulia dan HRTA Gold (jendela day), early', () => {

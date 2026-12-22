@@ -51,6 +51,8 @@ export const SourceConfig = z.object({
   accept_previous_day: z.boolean().default(false),
   parser_version: z.string().regex(/^\d+\.\d+\.\d+$/),
   enabled: z.boolean(),
+  /** Diisi di luar jadwal (`scrape --raw`, D-82): dilewati `plan`, tetap diperiksa watchdog. */
+  manual: z.boolean().optional(),
   notes: z.string().optional(),
 });
 export type SourceConfig = z.infer<typeof SourceConfig>;
