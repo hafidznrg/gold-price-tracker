@@ -5,8 +5,8 @@
     "last_success_at": "2026-12-24T12:21:03Z",
     "last_data_date": "2026-12-24",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-24T12:21:43Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-24T12:21:43Z"
   },
   "hrtagold": {
     "last_run_id": "51583683954-1",
@@ -14,8 +14,8 @@
     "last_success_at": "2026-12-24T12:21:05Z",
     "last_data_date": "2026-12-24",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-24T12:21:43Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-24T12:21:43Z"
   },
   "jisdor": {
     "last_run_id": "51554265261-1",
@@ -40,8 +40,8 @@
     "last_success_at": "2026-12-24T12:21:14Z",
     "last_data_date": "2026-12-24",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-24T12:21:43Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-24T12:21:43Z"
   },
   "pegadaian": {
     "last_run_id": "51583683954-1",
@@ -49,8 +49,8 @@
     "last_success_at": "2026-12-24T12:21:13Z",
     "last_data_date": "2026-12-24",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-24T12:21:43Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-24T12:21:43Z"
   },
   "ubslifestyle": {
     "last_run_id": "51583683954-1",
@@ -58,8 +58,8 @@
     "last_success_at": "2026-12-24T12:21:18Z",
     "last_data_date": "2026-12-24",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-24T12:21:43Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-24T12:21:43Z"
   },
   "worldbank": {
     "last_run_id": "51554265261-1",
@@ -70,11 +70,11 @@
     "updated_at": "2026-12-24T09:21:52Z"
   },
   "xaus": {
-    "last_run_id": "51554265261-1",
-    "last_status": "failed",
-    "last_success_at": "2026-12-23T09:21:30Z",
-    "last_data_date": "2026-12-22",
-    "consecutive_failures": 1,
-    "updated_at": "2026-12-24T09:21:52Z"
+    "last_run_id": "51628623395-1",
+    "last_status": "success",
+    "last_success_at": "2026-12-24T16:52:38Z",
+    "last_data_date": "2026-12-23",
+    "consecutive_failures": 0,
+    "updated_at": "2026-12-24T16:53:06Z"
   }
 }
