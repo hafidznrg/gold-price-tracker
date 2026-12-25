@@ -1,12 +1,12 @@
 {
   "galeri24": {
-    "last_run_id": "51758840188-1",
+    "last_run_id": "51761967533-1",
     "last_status": "success",
-    "last_success_at": "2026-12-25T08:56:51Z",
+    "last_success_at": "2026-12-25T09:22:45Z",
     "last_data_date": "2026-12-25",
     "consecutive_failures": 0,
-    "carry_over": true,
-    "updated_at": "2026-12-25T08:57:17Z"
+    "updated_at": "2026-12-25T09:23:11Z",
+    "carry_over": true
   },
   "hrtagold": {
     "last_run_id": "51700799716-1",
