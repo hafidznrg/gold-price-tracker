@@ -5,16 +5,16 @@
     "last_success_at": "2026-12-25T01:18:29Z",
     "last_data_date": "2026-12-25",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-25T01:18:49Z",
-    "carry_over": true
+    "carry_over": true,
+    "updated_at": "2026-12-25T01:18:49Z"
   },
   "hrtagold": {
-    "last_run_id": "51700467867-1",
+    "last_run_id": "51700799716-1",
     "last_status": "success",
-    "last_success_at": "2026-12-25T01:18:15Z",
+    "last_success_at": "2026-12-25T01:21:07Z",
     "last_data_date": "2026-12-24",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-25T01:18:49Z",
+    "updated_at": "2026-12-25T01:21:30Z",
     "carry_over": false
   },
   "jisdor": {
@@ -49,8 +49,8 @@
     "last_success_at": "2026-12-25T01:18:15Z",
     "last_data_date": "2026-12-25",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-25T01:18:49Z",
-    "carry_over": true
+    "carry_over": true,
+    "updated_at": "2026-12-25T01:18:49Z"
   },
   "ubslifestyle": {
     "last_run_id": "51583683954-1",
