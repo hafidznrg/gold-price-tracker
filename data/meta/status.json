@@ -1,11 +1,11 @@
 {
   "galeri24": {
-    "last_run_id": "51895885544-1",
+    "last_run_id": "51908396668-1",
     "last_status": "success",
-    "last_success_at": "2026-12-26T04:21:04Z",
+    "last_success_at": "2026-12-26T06:21:01Z",
     "last_data_date": "2026-12-26",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-26T04:21:47Z",
+    "updated_at": "2026-12-26T06:21:47Z",
     "carry_over": true
   },
   "hrtagold": {
@@ -35,13 +35,13 @@
     "updated_at": "2026-12-25T06:13:08Z"
   },
   "lotusarchi": {
-    "last_run_id": "51784070752-1",
-    "last_status": "success",
+    "last_run_id": "51908396668-1",
+    "last_status": "stale",
     "last_success_at": "2026-12-25T12:20:53Z",
     "last_data_date": "2026-12-24",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-25T12:21:19Z"
+    "updated_at": "2026-12-26T06:21:47Z",
+    "carry_over": false
   },
   "pegadaian": {
     "last_run_id": "51895885544-1",
@@ -49,17 +49,17 @@
     "last_success_at": "2026-12-26T04:21:21Z",
     "last_data_date": "2026-12-26",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-26T04:21:47Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-26T04:21:47Z"
   },
   "ubslifestyle": {
-    "last_run_id": "51784070752-1",
-    "last_status": "stale",
-    "last_success_at": "2026-12-24T12:21:18Z",
-    "last_data_date": "2026-12-24",
+    "last_run_id": "51908396668-1",
+    "last_status": "success",
+    "last_success_at": "2026-12-26T06:20:55Z",
+    "last_data_date": "2026-12-26",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-25T12:21:19Z"
+    "updated_at": "2026-12-26T06:21:47Z",
+    "carry_over": false
   },
   "worldbank": {
     "last_run_id": "51554265261-1",
