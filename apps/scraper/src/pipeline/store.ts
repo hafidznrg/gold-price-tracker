@@ -128,6 +128,36 @@ export async function writeMacro(
   return true;
 }
 
+const SPOT_SERIES = ['usd_idr_jisdor', 'usd_idr_ecb'] as const satisfies readonly Series[];
+
+/**
+ * Kurs USD/IDR harian terbaru: tanggal terbaru menang, JISDOR menang bila sama. `pending` = isi
+ * seri yang sudah di-upsert tetapi belum ditulis; seri lain dibaca dari data/macro.
+ */
+export async function latestUsdIdr(
+  root: string,
+  pending?: ReadonlyMap<Series, readonly MacroRow[]>,
+): Promise<MacroRow | null> {
+  let best: MacroRow | null = null;
+  for (const series of SPOT_SERIES) {
+    for (const row of pending?.get(series) ?? (await readMacro(root, series))) {
+      if (row.frequency === 'D' && (!best || row.date > best.date)) best = row;
+    }
+  }
+  return best;
+}
+
+/** Spot tersimpan; null bila belum ada atau tidak lolos skema (run xaus berikutnya menimpanya). */
+export async function readSpot(root: string): Promise<SpotSnapshot | null> {
+  const text = await readText(absolute(root, PATHS.spot));
+  if (text === null) return null;
+  try {
+    return SpotSnapshot.parse(JSON.parse(text));
+  } catch {
+    return null;
+  }
+}
+
 /** Tulis `data/macro/spot.json` (ditimpa setiap run makro yang membawa spot). */
 export async function writeSpot(root: string, spot: SpotSnapshot): Promise<void> {
   const body = SpotSnapshot.parse(spot);

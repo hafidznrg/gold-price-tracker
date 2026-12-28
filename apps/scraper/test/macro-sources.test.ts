@@ -419,13 +419,15 @@ describe('scrape makro → merge', () => {
     });
     expect(await csv('xau_usd_oz')).toHaveLength(6);
     expect(await csv('usd_idr_jisdor')).toHaveLength(10);
-    // spot memakai kurs yang ada saat scrape (JISDOR 22 Okt dari data/), bukan hasil run paralel.
+    // Kurs spot diisi ulang saat merge dari JISDOR hasil run paralel, bukan 22 Okt saat scrape (D-84).
+    const fx = (await csv('usd_idr_jisdor')).at(-1)!;
+    expect(fx.date > '2026-10-22').toBe(true);
     expect(SpotSnapshot.parse(JSON.parse(await read('data/macro/spot.json')))).toEqual({
       fetched_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT[\d:]+Z$/),
       xau_usd_oz: 3996.899902,
-      usd_idr: 18_000,
+      usd_idr: fx.value,
       usd_idr_series: 'usd_idr_jisdor',
-      usd_idr_date: '2026-10-22',
+      usd_idr_date: fx.date,
       source: 'xaus',
       stale: false,
     });

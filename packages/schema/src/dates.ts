@@ -47,6 +47,22 @@ export function isCarryOver(row: { date: string; source_updated_at: string | nul
   return jakartaDate(ms) < row.date;
 }
 
+/**
+ * Snapshot satu tanggal masih menunggu harga baru (D-84): ada produk yang semua baris berjamnya
+ * carry-over. Dinilai per produk, karena Tabungan Emas Pegadaian terbit terpisah dari emas
+ * batangannya dan tidak boleh menutupinya. Produk tanpa jam terbit diabaikan.
+ */
+export function hasCarryOverProduct(
+  rows: readonly { date: string; product: string; source_updated_at: string | null }[],
+): boolean {
+  const fresh = new Map<string, boolean>();
+  for (const r of rows) {
+    if (r.source_updated_at === null) continue;
+    fresh.set(r.product, (fresh.get(r.product) ?? false) || !isCarryOver(r));
+  }
+  return [...fresh.values()].includes(false);
+}
+
 /** Geser tanggal kalender `YYYY-MM-DD` sebanyak `days` hari. */
 export function addDaysIso(date: string, days: number): string {
   assertIsoDate(date);

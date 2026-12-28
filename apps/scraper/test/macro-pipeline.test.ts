@@ -408,6 +408,55 @@ describe('merge — baris makro', () => {
     expect(SpotSnapshot.parse(JSON.parse(await read('data/macro/spot.json')))).toEqual(SPOT);
   });
 
+  describe('kurs spot diisi ulang saat merge (D-84)', () => {
+    const fx = (date: string, value: number): MacroCandidate => ({
+      date,
+      series: 'usd_idr_jisdor',
+      frequency: 'D',
+      value,
+      unit: 'IDR/USD',
+      source: 'bi',
+    });
+    const savedSpot = async () =>
+      SpotSnapshot.parse(JSON.parse(await read('data/macro/spot.json')));
+    const storeSpot = async (spot: SpotSnapshot) => {
+      await mkdir(path.join(root, 'data/macro'), { recursive: true });
+      await writeFile(path.join(root, 'data/macro/spot.json'), JSON.stringify(spot));
+    };
+    const old: SpotSnapshot = { ...SPOT, usd_idr: 16_200, usd_idr_date: '2026-10-30' };
+    const fresh = { ...old, usd_idr: 16_400, usd_idr_date: '2026-11-04' };
+
+    it('run jisdor tanpa xaus (retry) memperbarui kurs spot tersimpan', async () => {
+      await storeSpot(old);
+      await writeMacroArtifact({
+        source: 'jisdor',
+        rows: [fx('2026-11-04', 16_400), fx('2026-11-03', 16_350)],
+      });
+      const summary = await merge(mergeOpts({ expected: ['jisdor'] }));
+      expect(summary.changed_paths).toContain('data/macro/spot.json');
+      expect(await savedSpot()).toEqual(fresh);
+    });
+
+    it('kurs yang lebih lama tidak memundurkan spot', async () => {
+      await storeSpot(old);
+      await writeMacroArtifact({ source: 'jisdor', rows: [fx('2026-10-29', 16_100)] });
+      const summary = await merge(mergeOpts({ expected: ['jisdor'] }));
+      expect(summary.changed_paths).not.toContain('data/macro/spot.json');
+      expect(await savedSpot()).toEqual(old);
+    });
+
+    it('kurs yang ditahan karantina tidak dipakai', async () => {
+      await writeMacroArtifact({ spot: old });
+      await writeMacroArtifact({
+        source: 'jisdor',
+        rows: [],
+        held: [{ reason_code: 'PRICE_JUMP', rows: [fx('2026-11-04', 99_000)] }],
+      });
+      await merge(mergeOpts({ expected: ['xaus', 'jisdor'] }));
+      expect(await savedSpot()).toEqual(old);
+    });
+  });
+
   it('dry run tidak menulis CSV maupun spot.json', async () => {
     await writeMacroArtifact({ spot: SPOT });
     const summary = await merge(mergeOpts({ dryRun: true }));

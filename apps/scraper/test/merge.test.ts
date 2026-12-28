@@ -171,6 +171,25 @@ describe('merge — insert', () => {
     const status = JSON.parse(await read('data/meta/status.json'));
     expect(status.ubslifestyle.carry_over).toBe(false);
   });
+
+  it('carry_over: dinilai per produk, tabungan baru tidak menutupi batangan lama (D-84)', async () => {
+    const [bar] = ubsDay('2026-10-26');
+    const old = '2026-10-25T19:09:00+07:00';
+    const fresh = '2026-10-26T10:09:00+07:00';
+    const carryOver = async (barAt: string, savingsAt: string) => {
+      await writeArtifact({
+        rows: [
+          { ...bar!, source_updated_at: barAt },
+          { ...bar!, product: 'gold_savings', weight_g: 0.01, source_updated_at: savingsAt },
+        ],
+      });
+      await merge(opts());
+      return JSON.parse(await read('data/meta/status.json')).ubslifestyle.carry_over;
+    };
+    expect(await carryOver(old, fresh)).toBe(true);
+    expect(await carryOver(fresh, old)).toBe(true);
+    expect(await carryOver(fresh, fresh)).toBe(false);
+  });
 });
 
 describe('merge — idempoten', () => {

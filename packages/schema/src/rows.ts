@@ -125,8 +125,9 @@ export const SourceStatusEntry = z.object({
   /** Khusus Logam Mulia: jumlah titik histori untuk aturan V-07. */
   history_points: Count.optional(),
   /**
-   * D-66: semua baris pada `last_data_date` masih carry-over (terbit sebelum tanggal itu), jadi
-   * harga baru hari itu belum tertangkap; slot retry tidak menganggapnya sukses hari ini.
+   * D-66, D-84: ada produk yang semua barisnya pada `last_data_date` masih carry-over (terbit
+   * sebelum tanggal itu), jadi harga baru hari itu belum tertangkap; slot retry tidak
+   * menganggapnya sukses hari ini.
    */
   carry_over: z.boolean().optional(),
   updated_at: IsoDateTimeUtc,

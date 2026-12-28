@@ -1,5 +1,5 @@
 import {
-  isCarryOver,
+  hasCarryOverProduct,
   jakartaDate,
   jakartaIso,
   type PriceRow,
@@ -61,7 +61,7 @@ export interface WatchdogHistory {
 /**
  * Data `date` ada di riwayat. `status.json` hanya menyimpan keadaan terakhir, jadi setelah run hari
  * berikutnya masuk ia tidak bisa lagi menjawab untuk tanggal kemarin. Aturannya sama dengan status:
- * ritel butuh harga tanggal itu yang bukan carry-over semua (D-66), makro butuh run sukses hari itu.
+ * ritel butuh harga tanggal itu tanpa produk yang masih carry-over (D-66, D-84), makro butuh run sukses hari itu.
  */
 function inHistory(
   source: ProjectConfig['sources'][number],
@@ -77,8 +77,7 @@ function inHistory(
     );
   }
   const rows = prices.filter((r) => r.source === source.id && r.date === date);
-  const dated = rows.filter((r) => r.source_updated_at !== null);
-  return rows.length > 0 && !(dated.length > 0 && dated.every((r) => isCarryOver(r)));
+  return rows.length > 0 && !hasCarryOverProduct(rows);
 }
 
 export function watchdog(input: {

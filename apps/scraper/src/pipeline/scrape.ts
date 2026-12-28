@@ -10,7 +10,6 @@ import {
   type MacroRow,
   type PriceRow,
   type ScraperId,
-  type Series,
   type Slot,
   type Trigger,
 } from '@gold/schema';
@@ -20,7 +19,7 @@ import type { ParseResult, RawPayload, SourceScraper } from '../sources/types';
 import { ARTIFACT_FILES, rawBytes, rawExtension, type ScrapeRun } from './artifact';
 import { isExpectedDay } from './calendar';
 import { errorCodeOf, errorMessageOf, ScrapeError } from './errors';
-import { readMacro, readPrices, sha256 } from './store';
+import { latestUsdIdr, readMacro, readPrices, sha256 } from './store';
 import type { MacroCandidate } from './upsert';
 import { validate, validateMacro } from './validate';
 
@@ -48,18 +47,6 @@ export interface ScrapeOptions {
   scraper?: SourceScraper;
   pauseMs?: number;
   retryDelayMs?: number;
-}
-
-const SPOT_SERIES = ['usd_idr_jisdor', 'usd_idr_ecb'] as const satisfies readonly Series[];
-
-/** Kurs USD/IDR terbaru di data/macro: tanggal terbaru menang, JISDOR menang bila sama. */
-async function latestUsdIdr(root: string): Promise<MacroRow | null> {
-  let best: MacroRow | null = null;
-  for (const series of SPOT_SERIES) {
-    const last = (await readMacro(root, series)).filter((r) => r.frequency === 'D').at(-1);
-    if (last && (!best || last.date > best.date)) best = last;
-  }
-  return best;
 }
 
 /**
@@ -137,6 +124,7 @@ export async function scrape(opts: ScrapeOptions): Promise<ScrapeRun> {
     } else {
       rows = result.rows;
       held = result.held;
+      // Kurs sementara: JISDOR hari ini di-scrape paralel, jadi merge mengisinya ulang (D-84).
       const usdIdr = parsed.spot ? await latestUsdIdr(opts.root) : null;
       if (parsed.spot && usdIdr) {
         spot = SpotSnapshot.parse({

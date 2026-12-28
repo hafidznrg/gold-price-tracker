@@ -293,6 +293,19 @@ describe('watchdog', () => {
       expect(r.overdue.map((o) => o.source)).toEqual(['galeri24']);
     });
 
+    it('batangan carry-over dengan tabungan baru (D-84): tetap alarm', () => {
+      const r = check({
+        prices: prices
+          .filter((p) => p.source !== 'pegadaian')
+          .concat(price('pegadaian', '2026-11-10T19:09:00+07:00'), {
+            ...price('pegadaian', '2026-11-11T10:09:00+07:00'),
+            product: 'gold_savings',
+          }),
+        runs,
+      });
+      expect(r.overdue.map((o) => o.source)).toEqual(['pegadaian']);
+    });
+
     it('tepat waktu: riwayat tidak menutupi status hari itu', () => {
       const r = watchdog({
         config,

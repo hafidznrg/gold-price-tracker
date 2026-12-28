@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import {
-  isCarryOver,
+  hasCarryOverProduct,
   jakartaDate,
   macroRowKey,
   MacroRow,
@@ -22,6 +22,7 @@ import {
   type Slot,
   type SourceStatusEntry,
   type SourceStatusFile,
+  type SpotSnapshot,
   type Trigger,
   type Workflow,
 } from '@gold/schema';
@@ -30,10 +31,12 @@ import {
   absolute,
   appendRevisions,
   lastRawSha,
+  latestUsdIdr,
   PATHS,
   rawPath,
   readMacro,
   readPrices,
+  readSpot,
   readStatusFile,
   sha256,
   appendRuns,
@@ -58,7 +61,7 @@ import {
 // status.json, lalu summary.json + pesan commit untuk job commit & notify (WORKFLOWS §2.1).
 // Artifact makro (`run.kind = 'macro'`) di-upsert ke data/macro/{series}.csv dengan aturan yang
 // sama (kunci date+series+frequency, satu kolom nilai) dan menimpa data/macro/spot.json bila
-// membawa spot (WORKFLOWS §3.3).
+// membawa spot (WORKFLOWS §3.3); kurs spot diisi ulang dari hasil upsert semua sumber (D-84).
 
 export interface MergeOptions {
   root: string;
@@ -166,7 +169,7 @@ function nextStatus(
   run: RunRecord,
   historyPoints: number | undefined,
   now: string,
-  rows?: readonly { date: string; source_updated_at: string | null }[],
+  rows?: readonly Pick<Candidate, 'date' | 'product' | 'source_updated_at'>[],
 ): SourceStatusEntry {
   const ok = run.status === 'success' || run.status === 'partial';
   const lastDataDate =
@@ -189,9 +192,8 @@ function nextStatus(
   const points = ok && historyPoints !== undefined ? historyPoints : prev?.history_points;
   if (points !== undefined) entry.history_points = points;
   if (rows !== undefined && ok) {
-    // Snapshot "carry-over": semua baris tanggal data hanya salinan harga hari sebelumnya.
-    const dated = rows.filter((r) => r.date === lastDataDate && r.source_updated_at !== null);
-    entry.carry_over = dated.length > 0 && dated.every((r) => isCarryOver(r));
+    // Snapshot "carry-over": ada produk yang harganya hanya salinan hari sebelumnya (D-66, D-84).
+    entry.carry_over = hasCarryOverProduct(rows.filter((r) => r.date === lastDataDate));
   } else if (prev?.carry_over !== undefined && !ok) {
     entry.carry_over = prev.carry_over;
   }
@@ -242,6 +244,9 @@ export async function merge(opts: MergeOptions): Promise<MergeSummary> {
   const results: SourceResult[] = [];
   const writes: (() => Promise<void>)[] = [];
   const later = (fn: () => Promise<void>) => writes.push(fn);
+  /** Isi seri makro setelah upsert, sebelum ditulis. */
+  const macroNext = new Map<Series, readonly MacroRow[]>();
+  let newSpot: SpotSnapshot | null = null;
 
   for (const { run, artifact } of items) {
     // Raw ditulis untuk semua status, kecuali isinya sama dengan snapshot terakhir (DATA-MODEL §5).
@@ -373,6 +378,7 @@ export async function merge(opts: MergeOptions): Promise<MergeSummary> {
         }
         if (touched) {
           const all = [...index.values()];
+          macroNext.set(series, all);
           changed.add(PATHS.macro(series));
           later(async () => {
             await writeMacro(opts.root, series, all);
@@ -381,11 +387,7 @@ export async function merge(opts: MergeOptions): Promise<MergeSummary> {
       }
       hold(artifact.held, (r) => completeMacro(r, nowIso, opts.runId, opts.origin));
       // spot.json ditimpa setiap run makro yang membawanya (tidak masuk CSV, DATA-MODEL §3.3).
-      if (artifact.spot) {
-        const spot = artifact.spot;
-        changed.add(PATHS.spot);
-        later(() => writeSpot(opts.root, spot));
-      }
+      if (artifact.spot) newSpot = artifact.spot;
       runStatus = held > 0 ? 'partial' : 'success';
     }
 
@@ -442,6 +444,31 @@ export async function merge(opts: MergeOptions): Promise<MergeSummary> {
       quarantine_paths: quarantinePaths,
       consecutive_failures: status[run.source]?.consecutive_failures ?? 0,
     });
+  }
+
+  // Kurs spot diisi ulang setelah semua sumber di-upsert (D-84): xaus dan jisdor di-scrape paralel,
+  // jadi kurs yang dibawa xaus belum memuat JISDOR hari ini. Run kurs tanpa xaus (retry)
+  // memperbarui spot tersimpan. Kurs tidak pernah mundur ke tanggal yang lebih lama.
+  const spot = newSpot ?? (macroNext.size > 0 ? await readSpot(opts.root) : null);
+  if (spot) {
+    const fx = await latestUsdIdr(opts.root, macroNext);
+    const next: SpotSnapshot =
+      fx && fx.date >= spot.usd_idr_date
+        ? {
+            ...spot,
+            usd_idr: fx.value,
+            usd_idr_series: fx.series as SpotSnapshot['usd_idr_series'],
+            usd_idr_date: fx.date,
+          }
+        : spot;
+    const same =
+      next.usd_idr === spot.usd_idr &&
+      next.usd_idr_series === spot.usd_idr_series &&
+      next.usd_idr_date === spot.usd_idr_date;
+    if (newSpot || !same) {
+      changed.add(PATHS.spot);
+      later(() => writeSpot(opts.root, next));
+    }
   }
 
   if (!opts.dryRun) {

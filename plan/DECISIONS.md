@@ -773,3 +773,11 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - **Dihapus:** meteran di kartu harga (batang terpanjang berarti spread tersempit), eyebrow yang mengulang nama tab, kotak "Estimasi, bukan valuasi" ganda, sparkline, orientasi vertikal BarChart, `tw-animate-css`, `--navy`.
 - **HP:** kontrol Riwayat harga menjadi grid 2×2 berlabel; peristiwa yang berdekatan di grafik sempit dijarangkan. Chip header bertulis "Dicek …" agar tidak tertukar dengan "Diperbarui …" di beranda.
 **Konsekuensi:** nilai baru harus masuk lewat token, bukan komponen. File `.dc.html` di `plan/mockup/` tidak diperbarui; bila berbeda, `globals.css` yang berlaku.
+
+### D-84 — Kurs spot diisi saat merge; carry-over dinilai per produk (mengubah D-36, D-66)
+
+**Konteks:** 28 Des 2026 beranda menampilkan kurs JISDOR 23 Des (Rp18.442) padahal 28 Des (Rp18.458) masuk pada run yang sama: `xaus` dan `jisdor` di-scrape paralel, dan kurs `spot.json` dibaca saat scrape. Selisih "satu hari kerja" (D-36) menjadi lima hari setelah libur Natal. Pada hari yang sama emas batangan Pegadaian masih `PER I` (terbit 27 Des), tetapi `carry_over` sumber bernilai false karena Tabungan Emas sudah terbit 10.09 WIB, sehingga retry dilewati dan watchdog diam, sedangkan Galeri24 dengan keadaan yang sama dialarmkan.
+**Keputusan (pemilik, 28 Des 2026):**
+- `merge` mengisi ulang `usd_idr`, `usd_idr_series`, dan `usd_idr_date` di `spot.json` setelah semua sumber di-upsert, dengan aturan D-36 (tanggal terbaru menang, JISDOR bila sama). Run kurs tanpa `xaus` memperbarui spot tersimpan. Kurs tidak pernah mundur, dan baris karantina tidak dipakai.
+- `carry_over` di `status.json` dan pemeriksaan riwayat watchdog (D-81) bernilai true bila **salah satu produk** (`gold_bar`, `gold_savings`) semua barisnya carry-over (`hasCarryOverProduct`, `@gold/schema`). Kartu web tidak berubah karena sudah menilai per seri.
+**Konsekuensi:** pada hari Minggu dan libur, watchdog juga mengalarmkan Pegadaian seperti Galeri24, dan retry menjalankannya lagi (commit `+0`). Status lama terkoreksi pada run berikutnya.

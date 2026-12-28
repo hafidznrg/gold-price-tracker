@@ -202,7 +202,7 @@ Urutan kolom di CSV persis seperti tabel ini.
   "usd_idr_series": "usd_idr_jisdor", "usd_idr_date": "2026-10-24", "source": "xaus", "stale": false }
 ```
 
-Spot tidak masuk CSV harian (nilainya terus bergerak); dipakai sebagai titik terakhir bergaris putus di grafik kelipatan.
+Spot tidak masuk CSV harian (nilainya terus bergerak); dipakai sebagai titik terakhir bergaris putus di grafik kelipatan. Kurs diisi `merge` dari JISDOR/ECB harian terbaru setelah upsert (D-84); `fetched_at` tetap jam harga emas.
 
 ### 3.4 Tabel operasional
 

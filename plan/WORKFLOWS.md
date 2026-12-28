@@ -297,7 +297,7 @@ on:
 - `plan` memilih `xaus` dan `jisdor`, ditambah `worldbank` bila tanggal ≥ 5 dan rata-rata bulan lalu belum ada di `xau_usd_oz` frekuensi `M`.
 - Setiap scraper makro mengambil **10 hari terakhir** dan meng-upsert semuanya. Akhir pekan, libur, dan run yang terlewat tertutup otomatis; baris yang tidak berubah tidak disentuh.
 - Tidak ada matrix `browser`.
-- `merge` juga menimpa `data/macro/spot.json`.
+- `merge` juga menimpa `data/macro/spot.json` dan mengisi ulang kursnya dari hasil upsert semua sumber; run `jisdor` tanpa `xaus` memperbarui kurs spot tersimpan (D-84).
 
 ### 3.4 `backfill.yml`
 
