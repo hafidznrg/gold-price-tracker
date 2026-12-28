@@ -13,10 +13,12 @@ import {
   TooltipComponent,
 } from 'echarts/components';
 import { init, use } from 'echarts/core';
+import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
 
 use([
   LineChart,
+  LabelLayout,
   GridComponent,
   TooltipComponent,
   DataZoomInsideComponent,

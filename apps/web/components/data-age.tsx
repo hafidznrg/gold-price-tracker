@@ -36,10 +36,10 @@ export function DataAge({
   const fresh = !isStatic && ageDays !== null && ageDays <= 2;
 
   return (
-    <span className={cn('inline-flex items-center gap-1.5 text-xs text-muted', className)}>
+    <span className={cn('inline-flex items-center gap-2 text-xs text-muted', className)}>
       <span
         aria-hidden="true"
-        className={cn('size-[7px] rounded-full', fresh ? 'bg-up' : 'bg-faint')}
+        className={cn('size-2 rounded-full', fresh ? 'bg-up' : 'bg-faint')}
       />
       {label}
     </span>

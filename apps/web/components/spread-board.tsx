@@ -1,15 +1,20 @@
 'use client';
 
+import { ArrowRight, Check } from 'lucide-react';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';
 import { BarChart, type BarItem } from '@/components/charts/bar-chart';
 import { SpreadBandChart } from '@/components/charts/spread-band-chart';
 import { TimeSeriesChart, type TimeSeries } from '@/components/charts/time-series-chart';
-import { RangeControl, type RangeValue } from '@/components/range-control';
+import { RangeDates, RangePresets, type RangeValue } from '@/components/range-control';
 import { InfoPopover } from '@/components/info-popover';
 import { SourceStamp } from '@/components/source-stamp';
 import { useSeriesFiles } from '@/components/use-series-files';
-import type { ColorToken } from '@/lib/data';
+import { TextButton } from '@/components/ui/button';
+import { Card, CardHead, Hint } from '@/components/ui/card';
+import { BrandDot, Chip, Field } from '@/components/ui/controls';
+import { Stat } from '@/components/ui/stat';
+import { COLOR_CLASSES } from '@/lib/data';
 import { EMPTY, formatDate, formatNumber, formatPct, formatRupiah } from '@/lib/format';
 import { DEFAULT_RANGE, decodeRange, encodeRange } from '@/lib/explorer';
 import { rangeToDates, rangeWords } from '@/lib/range';
@@ -49,81 +54,19 @@ export interface SpreadBoardProps {
 }
 
 const DEFAULT_ID = 'lm-antam';
-const FIELD =
-  'h-10 w-full rounded-field border border-line bg-surface2 px-3 text-sm text-text disabled:cursor-not-allowed disabled:text-muted';
-const FIELD_LABEL = 'flex items-baseline gap-1.5 text-sm leading-tight';
-const PANEL = 'min-w-0 rounded-card border border-line bg-surface p-6 max-sm:p-4';
-const BG: Record<ColorToken, string> = {
-  antam: 'bg-antam',
-  ubs: 'bg-ubs',
-  g24: 'bg-g24',
-  lotus: 'bg-lotus',
-  emasku: 'bg-emasku',
-  tab: 'bg-tab',
-  spot: 'bg-spot',
-  gold: 'bg-gold',
-  muted: 'bg-muted',
-};
-
 /** Penanda KPI = legenda grafik spread: garis putus-putus (rata-rata), titik emas (tersempit), titik merah (hari ini). */
-function KpiMarker({ kind }: { kind: 'dash' | 'min' | 'today' }) {
-  return kind === 'dash' ? (
-    <span
-      aria-hidden="true"
-      className="inline-block h-0 w-3.5 flex-none border-t-2 border-dashed border-gold"
-    />
-  ) : (
+function Marker({ kind }: { kind: 'dash' | 'min' | 'today' }) {
+  return (
     <span
       aria-hidden="true"
       className={cn(
-        'inline-block size-2 flex-none rounded-full',
-        kind === 'min' ? 'bg-gold' : 'bg-down',
+        'flex-none',
+        kind === 'dash'
+          ? 'w-4 border-t-2 border-dashed border-gold'
+          : cn('size-2 rounded-full', kind === 'min' ? 'bg-gold' : 'bg-down'),
       )}
     />
   );
-}
-
-function Kpi({
-  label,
-  value,
-  sub,
-  sub2,
-  tone,
-  marker,
-  className,
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  sub2?: string;
-  tone?: 'gold' | 'down';
-  marker?: 'dash' | 'min' | 'today';
-  className?: string;
-}) {
-  return (
-    <div className={cn('min-w-0 bg-surface px-3 py-2', className)}>
-      <div className="flex items-center gap-1.5 text-xs text-faint">
-        {marker ? <KpiMarker kind={marker} /> : null}
-        <span className="truncate">{label}</span>
-      </div>
-      <div
-        className={cn(
-          'num text-lg font-semibold leading-tight tracking-[-0.02em]',
-          tone === 'gold' ? 'text-gold' : tone === 'down' ? 'text-down' : '',
-        )}
-      >
-        {value}
-      </div>
-      <div className="num truncate text-xs text-muted lg:whitespace-normal">{sub}</div>
-      {sub2 ? (
-        <div className="num truncate text-xs text-muted lg:whitespace-normal">{sub2}</div>
-      ) : null}
-    </div>
-  );
-}
-
-function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="m-0 py-10 text-center text-sm text-muted">{children}</p>;
 }
 
 export function SpreadBoard({
@@ -276,7 +219,7 @@ export function SpreadBoard({
 
   const bar = bars.find((b) => b.id === barId) ?? bars[0];
   const barItems: BarItem[] = weightBarItems(bar?.rows ?? []);
-  const barColor: ColorToken = bar?.color ?? 'ubs';
+  const barColor = bar?.color ?? 'ubs';
   const barMissing = (bar?.rows ?? []).filter((r) => r.value === null).length;
 
   const signal = spreadSignal(stats);
@@ -310,17 +253,13 @@ export function SpreadBoard({
 
   return (
     <>
-      <section className="wrap pb-[18px]">
-        <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 max-sm:p-4">
-          <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-end md:gap-3">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <label htmlFor="buyAt" className={FIELD_LABEL}>
-                <span className="font-medium text-text">Beli di</span>
-                <span className="text-xs text-faint">harga jual</span>
-              </label>
+      <section className="wrap pb-6">
+        <Card pad className="flex flex-col gap-6">
+          <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-end">
+            <Field label="Beli di" hint="(harga jual)" htmlFor="buyAt">
               <select
                 id="buyAt"
-                className={FIELD}
+                className="field"
                 value={sellId}
                 onChange={(e) =>
                   setPair(
@@ -340,30 +279,15 @@ export function SpreadBoard({
                   </option>
                 ))}
               </select>
-            </div>
-            <div
+            </Field>
+            <ArrowRight
               aria-hidden="true"
-              className="grid place-items-center text-gold max-md:-mb-1 max-md:h-5 md:h-10"
-            >
-              <svg
-                width="20"
-                height="20"
-                className="fill-none stroke-current stroke-[1.8] max-md:rotate-90"
-                viewBox="0 0 24 24"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 12h15M14 6l6 6-6 6" />
-              </svg>
-            </div>
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <label htmlFor="sellTo" className={FIELD_LABEL}>
-                <span className="font-medium text-text">Jual ke</span>
-                <span className="text-xs text-faint">harga buyback</span>
-              </label>
+              className="mb-3 size-5 text-muted max-md:mb-0 max-md:rotate-90 max-md:justify-self-center"
+            />
+            <Field label="Jual ke" hint="(harga buyback)" htmlFor="sellTo">
               <select
                 id="sellTo"
-                className={FIELD}
+                className="field"
                 value={pairBuy?.id ?? ''}
                 disabled={!pairBuy}
                 onChange={(e) => setPair(sellId, e.target.value)}
@@ -375,247 +299,185 @@ export function SpreadBoard({
                   </option>
                 ))}
               </select>
-            </div>
+            </Field>
           </div>
-          <div className="flex min-w-0 flex-col gap-2 border-t border-line pt-4">
-            <span className="text-xs font-medium uppercase tracking-wider text-faint">
-              Pasangan populer
-            </span>
-            <div className="-mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-x-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-              {shownPopular.map((p) => {
-                const on = p.sell === sellId && p.buyback === pairBuy?.id;
-                const cut = p.label.indexOf(': ');
-                const brand = cut > 0 ? p.label.slice(0, cut) : '';
-                const route = cut > 0 ? p.label.slice(cut + 2) : p.label;
-                return (
-                  <button
-                    key={p.label}
-                    type="button"
-                    aria-label={p.label}
-                    aria-pressed={on}
-                    onClick={() => setPair(p.sell, p.buyback)}
-                    className={cn(
-                      'inline-flex min-h-9 flex-none cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-xs transition-colors',
-                      on
-                        ? 'border-goldline bg-goldsoft text-text'
-                        : 'border-line bg-transparent text-muted hover:border-goldline hover:text-text',
-                    )}
-                  >
-                    {brand ? (
-                      <span className={cn('font-semibold', on ? 'text-gold' : 'text-text')}>
-                        {brand}
-                      </span>
-                    ) : null}
-                    <span>{route}</span>
-                  </button>
-                );
-              })}
+          <div className="flex min-w-0 flex-col gap-2">
+            <span className="text-xs font-semibold">Pasangan populer</span>
+            <div className="scroll-x -mx-4 flex min-w-0 gap-2 px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
+              {shownPopular.map((p) => (
+                <Chip
+                  key={p.label}
+                  on={p.sell === sellId && p.buyback === pairBuy?.id}
+                  onClick={() => setPair(p.sell, p.buyback)}
+                >
+                  {p.label}
+                </Chip>
+              ))}
               {!pairsExpanded && popular.length > POPULAR_VISIBLE ? (
-                <button
-                  type="button"
+                <TextButton
                   onClick={() => setShowAllPairs(true)}
-                  className="inline-flex min-h-9 flex-none cursor-pointer items-center whitespace-nowrap rounded-full border border-line bg-transparent px-3.5 text-xs text-muted transition-colors hover:border-goldline hover:text-text"
+                  className="min-h-10 flex-none px-2 text-sm"
                 >
                   +{popular.length - POPULAR_VISIBLE} lainnya
-                </button>
+                </TextButton>
               ) : null}
             </div>
           </div>
-          <p className="m-0 max-w-[760px] text-xs leading-relaxed text-muted">
+          <p className="m-0 max-w-[720px] text-xs text-muted">
             Galeri24 membeli kembali Antam dengan dua harga:{' '}
             <strong className="font-semibold text-text">biasa</strong> untuk keping yang dibeli di
             Pegadaian atau Galeri24, dan{' '}
             <strong className="font-semibold text-text">non-Pegadaian</strong> (lebih rendah) untuk
             keping dari tempat lain. Pegadaian sendiri tidak memasang harga buyback emas batangan.
           </p>
-        </div>
+        </Card>
       </section>
 
       {problem ? (
-        <section className="wrap pb-[22px]">
-          <div className={cn(PANEL, 'text-sm leading-relaxed text-muted')} role="status">
+        <section className="wrap pb-6">
+          <Card pad role="status" className="text-sm text-muted">
             {problem}
-          </div>
+          </Card>
         </section>
       ) : (
-        <>
-          <section id="pasangan" className="wrap scroll-mt-20 pb-[22px]">
-            <div className="min-w-0 rounded-card border border-line bg-surface p-4">
-              <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-[1_1_320px]">
-                  <h2 className="m-0 text-xl font-semibold max-sm:text-lg">{pairTitle}</h2>
-                  <p className="num m-0 mt-0.5 text-sm text-muted max-sm:truncate">
-                    per gram
-                    {days.length > 0
-                      ? ` · ${formatDate(days[0]!.date)} – ${formatDate(days.at(-1)!.date)}`
-                      : ''}
-                  </p>
-                </div>
-                <RangeControl
-                  size="sm"
-                  className="min-w-0 lg:flex-none"
+        <section id="pasangan" className="wrap scroll-mt-6 pb-6">
+          <Card pad>
+            <CardHead
+              title={pairTitle}
+              sub={`per gram${
+                days.length > 0
+                  ? ` · ${formatDate(days[0]!.date)} – ${formatDate(days.at(-1)!.date)}`
+                  : ''
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-2 max-sm:w-full lg:justify-end">
+                <RangePresets value={range} onChange={setRange} />
+                <RangeDates
                   value={range}
                   onChange={setRange}
                   lastDate={lastDate}
                   minDate={allDays?.[0]?.date}
                 />
               </div>
-              <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_210px]">
-                <div className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-[14px] border border-line bg-line lg:order-last lg:grid-cols-1">
-                  <Kpi
-                    marker="today"
-                    className="order-1"
-                    tone={signal?.wide ? 'down' : 'gold'}
-                    label="Spread hari ini"
-                    value={stats ? formatPct(stats.last.pct, 2, false) : EMPTY}
-                    sub={
-                      stats
-                        ? `${formatRupiah(stats.last.spread)} per gram · ${formatDate(stats.last.date)}`
-                        : 'Belum ada hari dengan jual dan buyback'
-                    }
-                    sub2={
-                      signal
-                        ? `${formatNumber(signal.ratio, 1)}× rata-rata${signal.wide ? ' · melebar' : ''}`
-                        : undefined
-                    }
-                  />
-                  <Kpi
-                    marker="dash"
-                    className="order-3 lg:order-2"
-                    label={`Rata-rata ${rangeLabel}`}
-                    value={stats ? formatPct(stats.avgPct, 2, false) : EMPTY}
-                    sub={stats ? `dari ${formatNumber(stats.count)} hari data` : EMPTY}
-                  />
-                  <Kpi
-                    marker="min"
-                    className="order-4 lg:order-3"
-                    label={`Tersempit ${rangeLabel}`}
-                    value={stats ? formatPct(stats.min.pct, 2, false) : EMPTY}
-                    sub={stats ? formatDate(stats.min.date) : EMPTY}
-                  />
-                  <Kpi
-                    className="order-2 lg:order-4"
-                    label="Titik impas"
-                    value={stats?.breakEven != null ? formatPct(stats.breakEven, 2) : EMPTY}
-                    sub="kenaikan buyback yang dibutuhkan"
-                  />
-                </div>
-                <div className="min-w-0">
-                  {error ? (
-                    <Hint>Data gagal dimuat. Muat ulang halaman.</Hint>
-                  ) : loading || !allDays ? (
-                    <Hint>Memuat data…</Hint>
-                  ) : days.length === 0 ? (
-                    <Hint>
-                      Belum ada hari dengan harga jual dan buyback sekaligus untuk pasangan dan
-                      rentang ini.
-                    </Hint>
-                  ) : (
-                    <div className="flex min-w-0 flex-col gap-3">
-                      <div className="min-w-0">
-                        <p className="m-0 mb-1 text-sm font-semibold">Harga jual vs buyback</p>
-                        <SpreadBandChart
-                          sell={sellSeries}
-                          buyback={buySeries}
-                          gaps={gaps}
-                          showZoom
-                          range={chartRange}
-                          onRangeChange={onChartRange}
-                          ariaLabel={`Harga jual dan buyback ${pairLabel}`}
-                          height={chartH}
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                          <p className="m-0 text-sm font-semibold">
-                            Spread (jual − buyback) ÷ jual
-                          </p>
-                          {canCompareTab ? (
-                            <button
-                              type="button"
-                              aria-pressed={compareTab}
-                              onClick={() => setCompareTab((v) => !v)}
-                              className={cn(
-                                'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs transition-colors',
-                                compareTab
-                                  ? 'border-goldline bg-goldsoft text-text'
-                                  : 'border-line bg-transparent text-muted hover:border-goldline hover:text-text',
-                              )}
-                            >
-                              <span
-                                aria-hidden="true"
-                                className={cn(
-                                  'grid size-3.5 place-items-center rounded-[3px] border text-[10px] leading-none',
-                                  compareTab
-                                    ? 'border-text bg-text text-surface'
-                                    : 'border-line text-transparent',
-                                )}
-                              >
-                                ✓
-                              </span>
-                              Pembanding: Tabungan Emas
-                            </button>
-                          ) : null}
-                        </div>
-                        <TimeSeriesChart
-                          series={pctSeries}
-                          gaps={gaps}
-                          showZoom
-                          legend={false}
-                          valueFormat="percent"
-                          gridRight={56}
-                          range={chartRange}
-                          onRangeChange={onChartRange}
-                          ariaLabel={`Spread persen ${pairLabel}`}
-                          height={spreadH}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
+            </CardHead>
+            <div className="my-6 overflow-hidden rounded-control border border-line">
+              <div className="cells grid-cols-2 lg:grid-cols-4">
+                <Stat
+                  marker={<Marker kind="today" />}
+                  tone={signal?.wide ? 'down' : undefined}
+                  label="Spread hari ini"
+                  value={stats ? formatPct(stats.last.pct, 2, false) : EMPTY}
+                  sub={
+                    stats
+                      ? `${formatRupiah(stats.last.spread)} per gram${
+                          signal
+                            ? ` · ${formatNumber(signal.ratio, 1)}× rata-rata${signal.wide ? ', melebar' : ''}`
+                            : ''
+                        }`
+                      : 'Belum ada hari dengan jual dan buyback'
+                  }
+                />
+                <Stat
+                  label="Titik impas"
+                  value={stats?.breakEven != null ? formatPct(stats.breakEven, 2) : EMPTY}
+                  sub="kenaikan buyback yang dibutuhkan"
+                />
+                <Stat
+                  marker={<Marker kind="dash" />}
+                  label={`Rata-rata ${rangeLabel}`}
+                  value={stats ? formatPct(stats.avgPct, 2, false) : EMPTY}
+                  sub={stats ? `dari ${formatNumber(stats.count)} hari data` : EMPTY}
+                />
+                <Stat
+                  marker={<Marker kind="min" />}
+                  label={`Tersempit ${rangeLabel}`}
+                  value={stats ? formatPct(stats.min.pct, 2, false) : EMPTY}
+                  sub={stats ? formatDate(stats.min.date) : EMPTY}
+                />
               </div>
-              <InfoPopover label="Sumber" ariaLabel="Sumber data" side="top" className="mt-3">
-                <SourceStamp source={sell.source} date={stats?.last.date ?? asOf} bare>
-                  {stampNote || null}
-                </SourceStamp>
-                {showTab ? (
-                  <SourceStamp source="pegadaian" date={tabDays?.at(-1)?.date ?? asOf} bare>
-                    Tabungan Emas, per gram (pembanding spread)
-                  </SourceStamp>
-                ) : null}
-              </InfoPopover>
             </div>
-          </section>
-        </>
+            <div className="min-w-0">
+              {error ? (
+                <Hint>Data gagal dimuat. Muat ulang halaman.</Hint>
+              ) : loading || !allDays ? (
+                <Hint>Memuat data…</Hint>
+              ) : days.length === 0 ? (
+                <Hint>
+                  Belum ada hari dengan harga jual dan buyback sekaligus untuk pasangan dan rentang
+                  ini.
+                </Hint>
+              ) : (
+                <div className="flex min-w-0 flex-col gap-6">
+                  <div className="min-w-0">
+                    <p className="m-0 mb-2 text-sm font-semibold">Harga jual vs buyback</p>
+                    <SpreadBandChart
+                      sell={sellSeries}
+                      buyback={buySeries}
+                      gaps={gaps}
+                      showZoom
+                      range={chartRange}
+                      onRangeChange={onChartRange}
+                      ariaLabel={`Harga jual dan buyback ${pairLabel}`}
+                      height={chartH}
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                      <p className="m-0 text-sm font-semibold">Spread (jual − buyback) ÷ jual</p>
+                      {canCompareTab ? (
+                        <Chip on={compareTab} onClick={() => setCompareTab((v) => !v)}>
+                          {compareTab ? <Check aria-hidden="true" /> : null}
+                          Pembanding: Tabungan Emas
+                        </Chip>
+                      ) : null}
+                    </div>
+                    <TimeSeriesChart
+                      series={pctSeries}
+                      gaps={gaps}
+                      showZoom
+                      legend={false}
+                      valueFormat="percent"
+                      gridRight={64}
+                      range={chartRange}
+                      onRangeChange={onChartRange}
+                      ariaLabel={`Spread persen ${pairLabel}`}
+                      height={spreadH}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+            <InfoPopover label="Sumber" ariaLabel="Sumber data" side="top" className="mt-6">
+              <SourceStamp source={sell.source} date={stats?.last.date ?? asOf} bare>
+                {stampNote || null}
+              </SourceStamp>
+              {showTab ? (
+                <SourceStamp source="pegadaian" date={tabDays?.at(-1)?.date ?? asOf} bare>
+                  Tabungan Emas, per gram (pembanding spread)
+                </SourceStamp>
+              ) : null}
+            </InfoPopover>
+          </Card>
+        </section>
       )}
 
-      <section className="wrap pb-[22px]">
-        <div className={PANEL}>
-          <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-            <div className="min-w-0 flex-[1_1_240px]">
-              <h2 className="m-0 text-xl font-semibold max-sm:text-lg">
-                Spread % per gramasi hari ini
-              </h2>
-              <p className="m-0 mt-1.5 text-sm text-muted">{bar?.note}</p>
-            </div>
-            <div className="w-[190px] max-w-full flex-none max-sm:w-full">
-              <label htmlFor="barSrc" className="sr-only">
-                Sumber
-              </label>
-              <select
-                id="barSrc"
-                className={FIELD}
-                value={bar?.id}
-                onChange={(e) => setBarId(e.target.value)}
-              >
-                {bars.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+      <section className="wrap pb-6">
+        <Card pad>
+          <CardHead title="Spread % per gramasi hari ini" sub={bar?.note} className="mb-6">
+            <select
+              id="barSrc"
+              aria-label="Sumber"
+              className="field sm:w-60"
+              value={bar?.id}
+              onChange={(e) => setBarId(e.target.value)}
+            >
+              {bars.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
+          </CardHead>
           {barItems.length > 0 ? (
             <BarChart
               items={barItems}
@@ -627,46 +489,42 @@ export function SpreadBoard({
             <Hint>Belum ada data.</Hint>
           )}
           {barMissing > 0 ? (
-            <p className="m-0 mt-3 text-xs text-faint">
+            <p className="m-0 mt-4 text-xs text-muted">
               {EMPTY} = sumber tidak menampilkan buyback untuk gramasi ini ({barMissing} gramasi).
             </p>
           ) : null}
           {barItems.length > 0 ? (
-            <p className="m-0 mt-3.5 flex items-center gap-2 text-xs text-faint">
-              <span
-                aria-hidden="true"
-                className={cn('h-2.5 w-[18px] flex-none rounded-[3px]', BG[barColor])}
-              />
+            <p className="m-0 mt-4 text-xs text-muted">
               {bar && bar.id === pairBarId
                 ? '1 g = gramasi acuan yang dipakai grafik di atas. Gramasi lain tampil lebih pudar.'
                 : '1 g = gramasi acuan. Gramasi lain tampil lebih pudar.'}
             </p>
           ) : null}
           {bar ? (
-            <InfoPopover label="Sumber" ariaLabel="Sumber data" side="top" className="mt-3">
+            <InfoPopover label="Sumber" ariaLabel="Sumber data" side="top" className="mt-6">
               <SourceStamp source={bar.source} date={bar.date ?? asOf} at={bar.at} bare>
                 {bar.note}
               </SourceStamp>
             </InfoPopover>
           ) : null}
-        </div>
+        </Card>
       </section>
 
-      <section className="wrap pb-16">
-        <div className={cn(PANEL, 'flex flex-col gap-[18px]')}>
-          <div>
-            <h2 className="m-0 text-xl font-semibold max-sm:text-lg">Bolak-balik hari ini</h2>
-            <p className="m-0 mt-2 text-sm leading-[1.6] text-muted">
-              Spread per gram hari ini untuk tiap pasangan beli → jual kembali, dari yang tersempit.
-              Pilih baris untuk melihat riwayatnya di atas. Tabungan emas tidak menanggung ongkos
-              cetak per keping, sehingga biasanya lebih sempit.
-            </p>
-          </div>
-          <ul aria-label="Bolak-balik hari ini" className="m-0 flex list-none flex-col gap-1 p-0">
+      <section className="wrap">
+        <Card className="overflow-hidden">
+          <CardHead
+            className="card-x card-y"
+            title="Bolak-balik hari ini"
+            sub="Spread per gram untuk tiap pasangan beli → jual kembali, dari yang tersempit. Pilih baris untuk melihat riwayatnya di atas. Tabungan emas tidak menanggung ongkos cetak per keping, sehingga biasanya lebih sempit."
+          />
+          <ul aria-label="Bolak-balik hari ini" className="m-0 list-none border-y border-line p-0">
             {compare.map((c, i) => {
               const on = c.sellId === sellId && c.buybackId === pairBuy?.id;
               return (
-                <li key={`${c.sellId}|${c.buybackId}`}>
+                <li
+                  key={`${c.sellId}|${c.buybackId}`}
+                  className="border-b border-line last:border-b-0"
+                >
                   <button
                     type="button"
                     aria-pressed={on}
@@ -677,32 +535,30 @@ export function SpreadBoard({
                         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
                     className={cn(
-                      'flex w-full cursor-pointer flex-col gap-1.5 rounded-[10px] border-l-2 px-3 py-2.5 text-left transition-colors',
-                      on
-                        ? 'border-l-goldline bg-goldsoft'
-                        : 'border-l-transparent hover:bg-surface2',
+                      'card-x flex w-full cursor-pointer flex-col gap-2 py-3 text-left text-sm transition-colors focus-visible:-outline-offset-2',
+                      on ? 'bg-goldsoft' : 'hover:bg-surface2',
                     )}
                   >
-                    <span className="flex flex-wrap justify-between gap-x-2.5 text-sm">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span className={cn('size-[9px] flex-none rounded-[2px]', BG[c.color])} />
+                    <span className="flex justify-between gap-3">
+                      <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+                        <BrandDot color={c.color} />
                         <span className="font-semibold">{c.name}</span>
                         <span className="text-muted">· {c.src}</span>
                         {i === 0 && c.pct !== null ? (
-                          <span className="text-xs text-faint">tersempit</span>
+                          <span className="text-xs font-semibold text-gold-strong">tersempit</span>
                         ) : null}
                       </span>
-                      <span className="num font-semibold">{formatPct(c.pct, 2, false)}</span>
+                      <span className="font-semibold">{formatPct(c.pct, 2, false)}</span>
                     </span>
-                    <span className="h-3 overflow-hidden rounded-[5px] bg-surface2">
+                    <span className="h-2 overflow-hidden rounded-mark bg-surface2">
                       <span
-                        className={cn('block h-full rounded-[5px]', BG[c.color])}
+                        className={cn('block h-full rounded-mark', COLOR_CLASSES[c.color].bg)}
                         style={{
                           width: `${c.pct !== null && cmpMax > 0 ? ((c.pct / cmpMax) * 100).toFixed(1) : 0}%`,
                         }}
                       />
                     </span>
-                    <span className="num text-xs text-faint">
+                    <span className="text-xs text-muted">
                       {c.sell !== null && c.buyback !== null
                         ? `jual ${formatRupiah(c.sell)} · buyback ${formatRupiah(c.buyback)}`
                         : 'Data belum lengkap'}
@@ -713,18 +569,20 @@ export function SpreadBoard({
             })}
           </ul>
           {compare[0]?.date ? (
-            <InfoPopover label="Sumber" ariaLabel="Sumber data" side="top" className="self-start">
-              <SourceStamp
-                source={compare[0].source}
-                date={compare[0].date}
-                at={compare[0].at}
-                bare
-              >
-                Logam Mulia, UBS Lifestyle, Galeri24, Pegadaian
-              </SourceStamp>
-            </InfoPopover>
+            <div className="card-x py-4">
+              <InfoPopover label="Sumber" ariaLabel="Sumber data" side="top">
+                <SourceStamp
+                  source={compare[0].source}
+                  date={compare[0].date}
+                  at={compare[0].at}
+                  bare
+                >
+                  Logam Mulia, UBS Lifestyle, Galeri24, Pegadaian
+                </SourceStamp>
+              </InfoPopover>
+            </div>
           ) : null}
-        </div>
+        </Card>
       </section>
     </>
   );

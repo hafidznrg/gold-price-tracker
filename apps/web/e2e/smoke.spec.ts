@@ -381,7 +381,7 @@ test.describe('Explorer (Riwayat harga, D-71)', () => {
     ).toHaveCount(1);
     await expect(dlg.getByRole('button', { name: /^Hapus series Lotus Archi/ })).toHaveCount(1);
     // Form tambah: brand Lotus Archi, sumber Galeri24, dan Antam non-Pegadaian terpisah.
-    await dlg.getByRole('button', { name: '+ Tambah seri' }).click();
+    await dlg.getByRole('button', { name: 'Tambah seri' }).click();
     const brand = dlg
       .locator('label')
       .filter({ hasText: /^Brand/ })
@@ -769,7 +769,7 @@ test.describe('EMASKU / Hartadinata (Fase 7)', () => {
     // Seri manual: Prime brand sendiri bila EMASKU punya data.
     await page.getByRole('button', { name: /^Lanjutan/ }).click();
     const dlg = page.getByRole('dialog', { name: 'Pengaturan lanjutan' });
-    await dlg.getByRole('button', { name: '+ Tambah seri' }).click();
+    await dlg.getByRole('button', { name: 'Tambah seri' }).click();
     const brand = dlg
       .locator('label')
       .filter({ hasText: /^Brand/ })

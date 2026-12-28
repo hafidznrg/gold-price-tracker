@@ -1,11 +1,13 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { InfoHeading, InfoPopover } from '@/components/info-popover';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ActionLink } from '@/components/action-link';
+import { InfoList, InfoPopover } from '@/components/info-popover';
 import { Segmented } from '@/components/segmented';
+import { TextButton } from '@/components/ui/button';
+import { Card, SectionHead } from '@/components/ui/card';
+import { BrandDot } from '@/components/ui/controls';
 import type { TodayCells } from '@/lib/bandingkan';
-import { COLOR_CLASSES } from '@/lib/data';
 import {
   BEST_LABEL,
   MATRIX_COLS,
@@ -17,34 +19,21 @@ import {
 import { EMPTY, formatPct, formatRupiah, formatWeight } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-/** Label pendek di HP agar kedua toggle muat satu baris; nama aksesibel tetap label lengkap. */
-function short(full: string, mobile: string): ReactNode {
-  return (
-    <>
-      <span aria-hidden="true" className="sm:hidden">
-        {mobile}
-      </span>
-      <span className="max-sm:sr-only">{full}</span>
-    </>
-  );
-}
-
-const MODES: { value: MatrixMode; label: ReactNode }[] = [
-  { value: 'jual', label: short('Harga jual', 'Jual') },
+const MODES: { value: MatrixMode; label: string }[] = [
+  { value: 'jual', label: 'Harga jual' },
   { value: 'buyback', label: 'Buyback' },
   { value: 'spread', label: 'Spread' },
 ];
-const UNITS: { value: MatrixUnit; label: ReactNode }[] = [
-  { value: 'keping', label: short('Per keping', 'Keping') },
-  { value: 'gram', label: short('Per gram', 'Gram') },
+const UNITS: { value: MatrixUnit; label: string }[] = [
+  { value: 'keping', label: 'Per keping' },
+  { value: 'gram', label: 'Per gram' },
 ];
 
-/** Padding tombol toggle dirapatkan di HP agar dua grup muat satu baris. */
-const TIGHT = 'max-sm:[&>button]:px-2';
-
-const GRID = 'grid grid-cols-[110px_repeat(6,minmax(0,1fr))] items-center px-6';
+const GRID =
+  'grid grid-cols-[96px_repeat(6,minmax(0,1fr))] items-center gap-x-2 card-x border-t border-line';
 /** Kolom gramasi menempel di kiri saat tabel digeser di HP (D-54); latar menutup padding baris. */
-const STICKY = 'sticky left-0 z-[1] -ml-6 self-stretch flex items-center bg-surface pl-6';
+const STICKY =
+  'sticky left-0 z-[1] -ml-6 flex items-center self-stretch bg-surface pl-6 text-sm font-semibold max-sm:-ml-4 max-sm:pl-4';
 
 export function HomeMatrix({ cells, compareHref }: { cells: TodayCells; compareHref: string }) {
   const [mode, setMode] = useState<MatrixMode>('jual');
@@ -68,32 +57,19 @@ export function HomeMatrix({ cells, compareHref }: { cells: TodayCells; compareH
   }, []);
 
   return (
-    <section className="wrap pt-12 pb-6">
-      <div className="overflow-hidden rounded-card border border-line bg-surface">
-        <div className="flex flex-wrap items-end justify-between gap-3.5 px-6 pt-[22px] pb-4 max-sm:px-4">
-          <div>
-            <h2 className="serif m-0 text-[32px] max-sm:text-[26px]">Bandingkan per gramasi</h2>
-            <p className="m-0 mt-1.5 text-sm text-muted">{MATRIX_HINT[mode]}</p>
-          </div>
-          <div className="flex flex-wrap gap-2 max-sm:gap-1.5">
-            <Segmented
-              label="Nilai yang dibandingkan"
-              options={MODES}
-              value={mode}
-              onChange={setMode}
-              size="sm"
-              className={TIGHT}
-            />
-            <Segmented
-              label="Satuan"
-              options={UNITS}
-              value={unit}
-              onChange={setUnit}
-              size="sm"
-              className={TIGHT}
-            />
-          </div>
+    <section className="wrap pt-12">
+      <SectionHead title="Bandingkan per gramasi" sub={MATRIX_HINT[mode]}>
+        <div className="flex flex-wrap gap-2 max-sm:w-full">
+          <Segmented
+            label="Nilai yang dibandingkan"
+            options={MODES}
+            value={mode}
+            onChange={setMode}
+          />
+          <Segmented label="Satuan" options={UNITS} value={unit} onChange={setUnit} />
         </div>
+      </SectionHead>
+      <Card className="overflow-hidden">
         {/* `relative`: jadikan blok penampung elemen absolut (mis. sr-only "termurah") agar ikut
             terpotong di dalam scroller, bukan melebarkan halaman dan navbar bawah di HP. */}
         <div className="relative">
@@ -110,38 +86,29 @@ export function HomeMatrix({ cells, compareHref }: { cells: TodayCells; compareH
               aria-label="Perbandingan harga per gramasi"
               className="min-w-[1020px]"
             >
-              <div
-                role="row"
-                className={cn(GRID, 'border-t border-line py-2.5 text-xs font-semibold text-faint')}
-              >
-                <span role="columnheader" className={cn(STICKY, 'tracking-[0.08em] uppercase')}>
+              <div role="row" className={cn(GRID, 'border-t-0 py-3')}>
+                <span role="columnheader" className={STICKY}>
                   Gramasi
                 </span>
                 {MATRIX_COLS.map((d) => (
                   <span
                     key={d.id}
                     role="columnheader"
-                    className="flex items-center gap-2 text-sm text-text"
+                    className="flex min-w-0 items-start gap-2 px-2 text-sm font-semibold"
                   >
-                    <span
-                      aria-hidden="true"
-                      className={cn('size-2 rounded-[2px]', COLOR_CLASSES[d.color].bg)}
-                    />
+                    <span className="flex h-5 items-center">
+                      <BrandDot color={d.color} />
+                    </span>
                     <span>
                       {d.brandName}{' '}
-                      <span className="text-xs font-normal text-faint">{d.sourceName}</span>
+                      <span className="block text-xs font-normal text-muted">{d.sourceName}</span>
                     </span>
                   </span>
                 ))}
               </div>
               {rows.map((r) => (
-                <div
-                  key={r.w}
-                  role="row"
-                  data-testid="matrix-row"
-                  className={cn(GRID, 'border-t border-line py-1')}
-                >
-                  <span role="rowheader" className={cn(STICKY, 'text-sm font-semibold')}>
+                <div key={r.w} role="row" data-testid="matrix-row" className={cn(GRID, 'py-1')}>
+                  <span role="rowheader" className={STICKY}>
                     {formatWeight(r.w)}
                   </span>
                   {r.cells.map((x, i) => (
@@ -149,9 +116,9 @@ export function HomeMatrix({ cells, compareHref }: { cells: TodayCells; compareH
                       key={MATRIX_COLS[i]?.id}
                       role="cell"
                       className={cn(
-                        'num mr-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-[9px] px-2.5 py-[9px] text-sm',
-                        x.value === null ? 'text-faint' : 'text-text',
-                        x.best ? 'bg-goldsoft font-semibold' : 'font-normal',
+                        'min-w-0 rounded-inner px-2 py-2 text-sm whitespace-nowrap',
+                        x.value === null && 'text-faint',
+                        x.best && 'bg-goldsoft font-semibold',
                       )}
                     >
                       {x.value === null
@@ -169,7 +136,7 @@ export function HomeMatrix({ cells, compareHref }: { cells: TodayCells; compareH
                 </div>
               ))}
               {rows.length === 0 ? (
-                <div role="row" className="border-t border-line px-6 py-6 text-sm text-muted">
+                <div role="row" className="card-x border-t border-line py-6 text-sm text-muted">
                   <span role="cell">Belum ada data.</span>
                 </div>
               ) : null}
@@ -184,57 +151,44 @@ export function HomeMatrix({ cells, compareHref }: { cells: TodayCells; compareH
             )}
           />
         </div>
-        {rows.length > 0 ? (
-          <div
-            data-testid="matrix-legend"
-            className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line px-6 py-2.5 text-xs text-muted max-sm:px-4"
-          >
-            <span
-              aria-hidden="true"
-              className="h-3.5 w-5 flex-none rounded-[4px] border border-goldline bg-goldsoft"
-            />
-            <span>
-              <b className="font-semibold text-gold-strong">{BEST_LABEL[mode]}</b> di tiap gramasi
-            </span>
-            {mode === 'jual' ? (
-              <span data-testid="matrix-cost-hint" className="sm:ml-auto sm:text-right">
-                Termurah dibeli belum tentu termurah bolak-balik — lihat{' '}
-                <button
-                  type="button"
-                  onClick={() => setMode('spread')}
-                  className="cursor-pointer border-none bg-transparent p-0 text-xs font-semibold text-gold underline hover:text-text"
-                >
-                  tab Spread
-                </button>
-                .
+        <div className="card-x flex flex-col gap-3 border-t border-line py-4 text-sm text-muted sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          {rows.length > 0 ? (
+            <div data-testid="matrix-legend" className="flex items-start gap-2">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 h-4 w-6 flex-none rounded-mark border border-goldline bg-goldsoft"
+              />
+              <span>
+                <b className="font-semibold text-gold-strong">{BEST_LABEL[mode]}</b> di tiap
+                gramasi.{' '}
+                {mode === 'jual' ? (
+                  <span data-testid="matrix-cost-hint">
+                    Termurah dibeli belum tentu termurah bolak-balik, lihat{' '}
+                    <TextButton onClick={() => setMode('spread')}>tab Spread</TextButton>.
+                  </span>
+                ) : null}
               </span>
-            ) : null}
+            </div>
+          ) : null}
+          <div className="flex flex-none items-center gap-6">
+            <InfoPopover label="Catatan" ariaLabel="Catatan tabel" side="top">
+              <InfoList>
+                <li>{EMPTY} berarti sumber tidak menampilkan harga tersebut.</li>
+                <li>
+                  Buyback Logam Mulia satu harga per gram untuk semua ukuran keping: buyback selain
+                  1&nbsp;g = buyback 1&nbsp;g × berat.
+                </li>
+                <li>
+                  Pegadaian tidak menampilkan harga buyback untuk emas batangan; Galeri24
+                  menampilkan buyback semua gramasi. EMASKU (hrtagold.id) mencatat buyback per
+                  keping untuk tiap gramasi; harganya sudah termasuk pajak.
+                </li>
+              </InfoList>
+            </InfoPopover>
+            <ActionLink href={compareHref}>Bandingkan riwayatnya</ActionLink>
           </div>
-        ) : null}
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2.5 border-t border-line px-6 py-3.5 text-sm max-sm:px-4">
-          <InfoPopover label="Catatan" ariaLabel="Catatan tabel" side="top">
-            <InfoHeading>Catatan</InfoHeading>
-            <ul className="m-0 flex list-disc flex-col gap-1 pl-4 text-text marker:text-faint">
-              <li>{EMPTY} berarti sumber tidak menampilkan harga tersebut.</li>
-              <li>
-                Buyback Logam Mulia satu harga per gram untuk semua ukuran keping: buyback selain
-                1&nbsp;g = buyback 1&nbsp;g × berat.
-              </li>
-              <li>
-                Pegadaian tidak menampilkan harga buyback untuk emas batangan; Galeri24 menampilkan
-                buyback semua gramasi. EMASKU (hrtagold.id) mencatat buyback per keping untuk tiap
-                gramasi; harganya sudah termasuk pajak.
-              </li>
-            </ul>
-          </InfoPopover>
-          <Link
-            href={compareHref}
-            className="text-sm font-semibold whitespace-nowrap text-gold no-underline hover:text-text"
-          >
-            Bandingkan riwayatnya →
-          </Link>
         </div>
-      </div>
+      </Card>
     </section>
   );
 }

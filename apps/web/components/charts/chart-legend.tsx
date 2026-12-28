@@ -20,11 +20,11 @@ export function ChartLegend({ items, className }: { items: LegendItem[]; classNa
       )}
     >
       {items.map((it) => (
-        <li key={it.label} className="flex min-w-0 items-center gap-[7px]">
+        <li key={it.label} className="flex min-w-0 items-center gap-2">
           {it.swatch === 'box' ? (
             <span
               aria-hidden="true"
-              className="h-[10px] w-[14px] flex-none rounded-[3px] border"
+              className="h-3 w-4 flex-none rounded-mark border"
               style={{ background: cssColor(it.color), borderColor: 'var(--goldline)' }}
             />
           ) : (
@@ -33,7 +33,7 @@ export function ChartLegend({ items, className }: { items: LegendItem[]; classNa
                 d="M1 4H19"
                 fill="none"
                 stroke={cssColor(it.color)}
-                strokeWidth={2.4}
+                strokeWidth={2.2}
                 strokeDasharray={it.dashed ? '5 4' : undefined}
                 strokeLinecap="round"
               />

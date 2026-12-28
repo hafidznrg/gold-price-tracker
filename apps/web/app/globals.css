@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
@@ -11,6 +10,7 @@
   --surface: #ffffff;
   --surface2: #f0efea;
   --line: #e1dfd8;
+  --edge: #87847b;
   --grid: #eceae4;
   --text: #15171c;
   --muted: #55575e;
@@ -29,7 +29,6 @@
   --lotus: #7a4bb5;
   --emasku: #b3237a;
   --spot: #15171c;
-  --navy: #0f1a2b;
   --logo-bar-top: #a67c1e;
   --logo-bar-base: #a67c1e;
   --logo-arrow-start: #7a5a14;
@@ -37,6 +36,7 @@
   --btn: #15171c;
   --btntext: #ffffff;
   --hero: #efece4;
+  --pop: 0 12px 32px rgb(0 0 0 / 0.18);
   color-scheme: light;
 }
 
@@ -45,6 +45,7 @@
   --surface: #16233a;
   --surface2: #1d2c46;
   --line: #2b3b57;
+  --edge: #6b7b96;
   --grid: #213049;
   --text: #edeae3;
   --muted: #abb0b8;
@@ -63,7 +64,6 @@
   --lotus: #c59bf0;
   --emasku: #f08bc4;
   --spot: #edeae3;
-  --navy: #0f1a2b;
   --logo-bar-top: #f1d18a;
   --logo-bar-base: #d6aa52;
   --logo-arrow-start: #b4842e;
@@ -71,6 +71,8 @@
   --btn: #edeae3;
   --btntext: #0f1a2b;
   --hero: #14223a;
+  /* Di Navy bayangan saja tidak terlihat: tambah cincin tipis agar menu lepas dari kartu. */
+  --pop: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 0 1px color-mix(in srgb, var(--edge) 60%, transparent);
   color-scheme: dark;
 }
 
@@ -80,13 +82,12 @@
   --color-surface: var(--surface);
   --color-surface2: var(--surface2);
   --color-line: var(--line);
-  --color-grid: var(--grid);
+  --color-edge: var(--edge);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-gold: var(--gold);
   --color-gold-strong: var(--gold-strong);
-  --color-gold-glint: var(--gold-glint);
   --color-goldsoft: var(--goldsoft);
   --color-goldline: var(--goldline);
   --color-up: var(--up);
@@ -98,85 +99,209 @@
   --color-lotus: var(--lotus);
   --color-emasku: var(--emasku);
   --color-spot: var(--spot);
-  --color-navy: var(--navy);
   --color-btn: var(--btn);
   --color-btntext: var(--btntext);
   --color-hero: var(--hero);
 
-  /* Alias shadcn/ui agar komponen hasil `shadcn add` langsung memakai token proyek. */
-  --color-background: var(--bg);
-  --color-foreground: var(--text);
-  --color-card: var(--surface);
-  --color-card-foreground: var(--text);
-  --color-popover: var(--surface);
-  --color-popover-foreground: var(--text);
-  --color-primary: var(--btn);
-  --color-primary-foreground: var(--btntext);
-  --color-secondary: var(--surface2);
-  --color-secondary-foreground: var(--text);
-  --color-muted-foreground: var(--muted);
-  --color-accent: var(--goldsoft);
-  --color-accent-foreground: var(--gold);
-  --color-destructive: var(--down);
-  --color-border: var(--line);
-  --color-input: var(--line);
-  --color-ring: var(--gold);
-
-  /* Tipografi: next/font menyuntik --font-inter dan --font-instrument-serif di <html>. */
+  /* next/font menyuntik --font-inter dan --font-instrument-serif di <html>. */
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), Georgia, serif;
 
-  /* Skala teks (D-48): sedikit langkah, jarak ≥ 2 px, agar peran teks terbedakan di HP.
-     2xs label kapital · xs keterangan/meta · sm teks pendukung & tabel · base isi/lead ·
-     lg–xl judul panel & angka sekunder · serif 26–60 judul seksi & angka utama. */
-  --text-2xs: 11px;
-  --text-2xs--line-height: 1.4;
-  --text-xs: 12px;
-  --text-xs--line-height: 1.5;
-  --text-sm: 14px;
-  --text-sm--line-height: 1.5;
-  --text-base: 16px;
-  --text-base--line-height: 1.55;
-  --text-lg: 18px;
-  --text-lg--line-height: 1.4;
-  --text-xl: 20px;
-  --text-xl--line-height: 1.35;
+  /* Teks (D-83): delapan langkah, tinggi baris kelipatan 4 px. Skala bawaan Tailwind dimatikan. */
+  --text-*: initial;
+  --text-xs: 12px; /* meta, label, sumbu grafik */
+  --text-xs--line-height: 16px;
+  --text-sm: 14px; /* bawaan antarmuka: tabel, tombol, keterangan */
+  --text-sm--line-height: 20px;
+  --text-base: 16px; /* isi, judul kartu kecil */
+  --text-base--line-height: 24px;
+  --text-lg: 20px; /* judul kartu, angka statistik */
+  --text-lg--line-height: 28px;
+  --text-xl: 24px; /* judul seksi di HP */
+  --text-xl--line-height: 28px;
+  --text-2xl: 32px; /* harga di kartu, judul seksi */
+  --text-2xl--line-height: 36px;
+  --text-3xl: 40px; /* judul halaman, angka utama di HP */
+  --text-3xl--line-height: 44px;
+  --text-4xl: 48px; /* satu angka utama per halaman */
+  --text-4xl--line-height: 52px;
 
-  /* Bentuk (mockup README): kartu 18–22 px, kontrol 10–12 px, chip 999 px. */
-  --radius-card: 22px;
-  --radius-card-sm: 18px;
+  /* Radius (D-83): makin dalam makin kecil. Kartu › kontrol › isi kontrol › tanda. */
+  --radius-*: initial;
+  --radius-card: 16px;
   --radius-control: 12px;
-  --radius-field: 10px;
-  --radius: 12px;
+  --radius-inner: 8px;
+  --radius-mark: 4px;
+
+  /* Satu bayangan, hanya untuk yang benar-benar melayang (popover, menu, pop-up). */
+  --shadow-*: initial;
+  --shadow-pop: var(--pop);
 
   --container-content: 1240px;
 }
 
-/* Wadah konten: maks. 1240 px, padding 32 px (18 px di ≤ 640 px). */
+/* ---------------------------------------------------------------------------
+   Tata letak. Spasi hanya memakai langkah 2 · 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px
+   (kelas 0.5 1 2 3 4 6 8 12 16); dijaga oleh design-system.test.ts.
+   --------------------------------------------------------------------------- */
+
+/* Kolom konten: maks. 1240 px, gutter 32 px (16 px di HP). */
 @utility wrap {
   width: 100%;
   max-width: var(--container-content);
   margin-inline: auto;
   padding-inline: 32px;
   box-sizing: border-box;
-  @media (max-width: 640px) {
-    padding-inline: 18px;
+  @media (width < 640px) {
+    padding-inline: 16px;
   }
 }
 
-/* Judul serif mockup (.serif). */
+/* Padding kartu: 24 px (16 px di HP), satu-satunya padding kartu di situs. */
+@utility card-x {
+  padding-inline: 24px;
+  @media (width < 640px) {
+    padding-inline: 16px;
+  }
+}
+@utility card-y {
+  padding-block: 24px;
+  @media (width < 640px) {
+    padding-block: 16px;
+  }
+}
+
+/* Permukaan kartu: garis tipis --line. Tidak bisa ditekan kecuali isinya. */
+@utility card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+/* Informasi pendukung: isian datar tanpa garis, supaya tidak tertukar dengan kolom isian. */
+@utility inset-note {
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  padding: 16px;
+}
+
+/* Sel bergaris: garis 1 px di antara sel, tanpa kotak di dalam kotak dan tanpa sel kosong berwarna. */
+@utility cells {
+  display: grid;
+  overflow: hidden;
+  & > * {
+    min-width: 0;
+    margin: 0 -1px -1px 0;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Teks. Serif = judul di atas latar halaman. Di dalam kartu dan untuk angka: Inter.
+   --------------------------------------------------------------------------- */
 @utility serif {
   font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.01em;
 }
-
-/* Label kecil kapital (eyebrow): 11–12 px, letter-spacing .12–.16em. */
+@utility figure {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
 @utility eyebrow {
   font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  line-height: 16px;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------------
+   Kontrol. Tepi --edge (≥ 3:1) berarti "bisa diketik atau ditekan". Tinggi 44 px.
+   --------------------------------------------------------------------------- */
+@utility field {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+  transition: border-color 150ms;
+  &:hover:not(:disabled) {
+    border-color: var(--text);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    border-color: var(--line);
+    background-color: var(--surface2);
+    color: var(--muted);
+  }
+  &:is(select) {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 36px;
+    text-overflow: ellipsis;
+    /* Lucide chevron-down 16 px; abu-abu netral yang terbaca di kedua tema. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237d818a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+  }
+}
+
+/* Kotak centang 20 px. Emas = terpilih, sama dengan segmen, chip, dan sakelar. */
+@utility checkbox {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-mark);
+  background: var(--surface);
+  &::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / 16px no-repeat;
+  }
+  &:checked {
+    border-color: var(--gold);
+    background: var(--gold);
+  }
+  &:checked::before {
+    background: var(--btntext);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+/* Satu tampilan "terpilih" untuk segmen, chip, kartu pilihan, dan opsi menu. */
+@utility selected {
+  background: var(--goldsoft);
+  color: var(--gold-strong);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+/* Baris yang bisa digeser menyamping tanpa scrollbar. */
+@utility scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer base {
@@ -203,48 +328,60 @@
   a:hover {
     color: var(--text);
   }
+  /* Miring hanya untuk "Emas" di wordmark dan tagline; aksen judul cukup warna. */
+  h1 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+  /* Ikon Lucide: 16 px, garis 1,75. Navigasi memakai size-5 (20 px). */
+  .lucide {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.75;
+  }
   :focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
   }
 }
 
-/* Pop-up unduh (DownloadDialog): kunci scroll halaman saat terbuka; animasi masuk singkat
+/* Pop-up (Modal): kunci scroll halaman saat terbuka; animasi masuk singkat
    (muncul di tengah pada desktop/tablet, naik dari bawah pada HP).
    `overflow: hidden` menghilangkan scrollbar; padding selebar scrollbar (`--scrollbar-w`, diukur
-   DownloadDialog sebelum membuka) menahan isi halaman agar tidak bergeser. Bukan
+   Modal sebelum membuka) menahan isi halaman agar tidak bergeser. Bukan
    `scrollbar-gutter`, karena gutter berada di luar viewport sehingga tidak ikut digelapkan
    ::backdrop dan tampil sebagai strip terang di tepi kanan. */
-html:has(dialog.download-dialog[open]) {
+html:has(dialog.modal[open]) {
   overflow: hidden;
   padding-right: var(--scrollbar-w, 0px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  dialog.download-dialog[open] {
-    animation: download-dialog-in 160ms ease-out;
+  dialog.modal[open] {
+    animation: modal-in 160ms ease-out;
   }
-  dialog.download-dialog[open]::backdrop {
-    animation: download-backdrop-in 160ms ease-out;
+  dialog.modal[open]::backdrop {
+    animation: modal-backdrop-in 160ms ease-out;
   }
   @media (max-width: 639px) {
-    dialog.download-dialog[open] {
-      animation-name: download-sheet-in;
+    dialog.modal[open] {
+      animation-name: modal-sheet-in;
       animation-duration: 220ms;
     }
   }
 }
-@keyframes download-dialog-in {
+@keyframes modal-in {
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
   }
 }
-@keyframes download-sheet-in {
+@keyframes modal-sheet-in {
   from {
     transform: translateY(100%);
   }
 }
-@keyframes download-backdrop-in {
+@keyframes modal-backdrop-in {
   from {
     opacity: 0;
   }

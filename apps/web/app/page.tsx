@@ -3,6 +3,8 @@ import { Freshness, type FreshnessItem } from '@/components/freshness';
 import { HomeEducation } from '@/components/home-education';
 import { HomeMomen } from '@/components/home-momen';
 import { PriceCard } from '@/components/price-card';
+import { Card } from '@/components/ui/card';
+import { Stat } from '@/components/ui/stat';
 import { SITE_NAME, SITE_TAGLINE } from '@/components/site-header';
 import { HomeMatrix } from '@/components/home-matrix';
 import { HomeTrend } from '@/components/home-trend';
@@ -27,62 +29,30 @@ import { buildCards } from '@/lib/today';
 
 const NA = 'Belum tersedia';
 
-function SpotItem({
-  label,
-  value,
-  unit,
-  gold,
-}: {
-  label: string;
-  value: string | null;
-  unit?: string;
-  gold?: boolean;
-}) {
-  return (
-    <span className="flex items-baseline justify-between gap-3 sm:block">
-      <span>{label}</span>{' '}
-      <span>
-        {value === null ? (
-          <b className="font-semibold text-muted">{NA}</b>
-        ) : (
-          <>
-            <b className={`num font-semibold ${gold ? 'text-gold-strong' : 'text-text'}`}>
-              {value}
-            </b>
-            {unit}
-          </>
-        )}
-      </span>
-    </span>
-  );
-}
-
+/** Pembanding dunia: empat angka berlabel (HP bertumpuk, tablet 2 kolom, desktop 4; D-54). */
 function SpotStrip({ spot }: { spot: LatestSpot | null }) {
   const s = spot?.snapshot;
   const prem = spot?.premium_antam;
+  const items: [string, string | null, string?][] = [
+    ['Emas dunia', s ? `US$${formatNumber(s.xau_usd_oz, 2)}` : null, 'per troy ounce'],
+    ['Kurs JISDOR', s ? `Rp${formatNumber(s.usd_idr, 0)}` : null, 'per US$'],
+    ['Spot dalam rupiah', spot ? formatRupiah(spot.idr_gram) : null, 'per gram'],
+    ['Premi Antam di atas spot', prem ? formatPct(prem.pct, 1) : null, 'harga jual 1 g'],
+  ];
   return (
-    // HP: daftar bertumpuk satu baris per angka; tablet 2 per baris; desktop 4 dalam satu baris (D-54).
-    <div
-      aria-label="Pembanding spot dunia"
-      className="grid grid-cols-1 gap-x-7 gap-y-2 rounded-xl border border-dashed border-line px-4 py-3 text-sm text-muted sm:grid-cols-2 lg:flex lg:flex-wrap"
-    >
-      <SpotItem
-        label="Emas dunia"
-        value={s ? `US$${formatNumber(s.xau_usd_oz, 2)}` : null}
-        unit="/oz"
-      />
-      <SpotItem label="Kurs JISDOR" value={s ? `Rp${formatNumber(s.usd_idr, 0)}` : null} />
-      <SpotItem
-        label="Spot dalam rupiah"
-        value={spot ? formatRupiah(spot.idr_gram) : null}
-        unit="/g"
-      />
-      <SpotItem
-        label="Premi Antam di atas spot"
-        value={prem ? formatPct(prem.pct, 1) : null}
-        gold
-      />
-    </div>
+    <Card aria-label="Pembanding spot dunia" className="overflow-hidden">
+      <div className="cells grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map(([label, value, unit]) => (
+          <Stat
+            key={label}
+            label={label}
+            value={value ?? <span className="text-muted">{NA}</span>}
+            sub={unit}
+            className="sm:px-6"
+          />
+        ))}
+      </div>
+    </Card>
   );
 }
 
@@ -103,7 +73,6 @@ export default function HomePage() {
   const meta = readMeta();
   const cards = buildCards(latest);
   const momen = buildMomen(cards);
-  const reserveExtra = cards.some((c) => c.extra);
   const cells = todayCells(latest);
   const trendOptions = compareOptions(explorerOptions(meta)).filter((o) =>
     TREND_DEFS.some(
@@ -145,19 +114,15 @@ export default function HomePage() {
   return (
     <>
       <section className="border-b border-line bg-hero">
-        <div className="wrap flex flex-col gap-6 py-9">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div className="wrap flex flex-col gap-4 pt-8 pb-12 max-sm:pt-6 max-sm:pb-8">
+          <div className="mb-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
             <div className="min-w-0">
-              <p className="eyebrow m-0 mb-2.5 text-xs tracking-[0.14em] text-gold-strong">
+              <h1 className="serif m-0 text-3xl max-sm:text-2xl">Harga emas hari ini</h1>
+              <p className="m-0 mt-1 text-base">
                 {latest.as_of ? formatDateLong(latest.as_of) : 'Harga per 1 gram'}
               </p>
-              <h1 className="serif m-0 text-[46px] leading-[1.05] max-sm:text-[38px]">
-                Harga emas hari ini
-              </h1>
-              <p className="serif m-0 mt-1.5 text-[22px] leading-[1.3] text-gold-strong italic">
-                {SITE_TAGLINE}
-              </p>
-              <p className="m-0 mt-2.5 max-w-[560px] text-base leading-[1.55] text-muted max-sm:text-sm">
+              <p className="serif m-0 mt-2 text-lg text-gold-strong italic">{SITE_TAGLINE}</p>
+              <p className="m-0 mt-2 max-w-[560px] text-sm text-muted">
                 Harga jual, buyback, dan selisihnya untuk keping 1 gram, dari situs resmi
                 masing-masing penerbit. Bukan rekomendasi investasi.
               </p>
@@ -168,17 +133,15 @@ export default function HomePage() {
           {/* Momen hari ini (D-76): dihitung saat build dari kartu dan spark 30 hari. */}
           <HomeMomen items={momen} />
 
-          {/* P7-10 (diubah 21 Nov setelah tinjauan pemilik): satu grid 6 kartu seragam (Antam, UBS,
-              Galeri24, Lotus Archi, EMASKU, Tabungan Emas). HP 1 kolom, tablet 2, desktop (>= 1024
-              px) 3 kolom, jadi 3 x 2. Kartu tanpa data tidak muncul; grid cukup berisi sisanya. */}
+          {/* Satu grid kartu seragam (P7-10): HP 1 kolom, tablet 2, desktop 3. */}
           <div
             role="list"
             aria-label="Harga emas per penerbit"
-            className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
             {cards.map((c) => (
-              <div key={c.id} role="listitem" className="flex min-w-0 flex-col [&>article]:flex-1">
-                <PriceCard c={c} reserveExtra={reserveExtra} />
+              <div key={c.id} role="listitem" className="flex min-w-0 flex-col">
+                <PriceCard c={c} />
               </div>
             ))}
           </div>

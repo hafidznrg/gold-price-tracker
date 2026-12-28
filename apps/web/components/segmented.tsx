@@ -10,19 +10,15 @@ export interface SegmentedOption<T extends string> {
 }
 
 /**
- * Kontrol segmen generik (filter Semua / Emas fisik / Tabungan emas, tab sumber, rentang).
- * `semantics="radio"` (default) = radiogroup; `"tab"` = tablist. Navigasi keyboard: panah, Home,
- * End; fokus langsung memilih. Target sentuh ≥ 44 px. `value` null = tidak ada yang terpilih.
+ * Pilih satu dari sedikit opsi. Satu ukuran (44 px, sejajar dengan tombol dan isian), satu baris:
+ * selebar wadah di HP dan bergulir bila tidak muat. Navigasi keyboard: panah, Home, End; fokus
+ * langsung memilih. `value` null = tidak ada yang terpilih.
  */
 export function Segmented<T extends string>({
   options,
   value,
   onChange,
   label,
-  semantics = 'radio',
-  size = 'md',
-  scroll = false,
-  fill = false,
   className,
 }: {
   options: readonly SegmentedOption<T>[];
@@ -30,13 +26,6 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
   /** Label aksesibel grup. */
   label: string;
-  semantics?: 'radio' | 'tab';
-  /** `sm` = toolbar padat (36 px di desktop, 40 px di layar sentuh sempit). */
-  size?: 'md' | 'sm';
-  /** Di layar < 640 px: satu baris yang bisa digeser horizontal, bukan membungkus. */
-  scroll?: boolean;
-  /** HP: tombol dibagi rata selebar wadah (`flex-1`), alternatif `scroll`. */
-  fill?: boolean;
   className?: string;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -59,48 +48,36 @@ export function Segmented<T extends string>({
     if (opt) onChange(opt.value);
   }
 
-  const tab = semantics === 'tab';
   return (
     <div
-      role={tab ? 'tablist' : 'radiogroup'}
+      role="radiogroup"
       aria-label={label}
       className={cn(
-        'inline-flex flex-wrap border border-line bg-surface',
-        size === 'sm' ? 'gap-0.5 rounded-xl p-0.5' : 'gap-1 rounded-[14px] p-1',
-        scroll &&
-          'max-sm:max-w-full max-sm:flex-nowrap max-sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-        fill && 'max-sm:w-full max-sm:flex-nowrap',
+        'scroll-x flex h-11 max-w-full flex-none gap-0.5 rounded-control border border-edge bg-surface p-0.5 max-sm:w-full',
         className,
       )}
     >
-      {options.map((o, i) => {
-        const active = i === selected;
-        return (
-          <button
-            key={o.value}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            type="button"
-            role={tab ? 'tab' : 'radio'}
-            {...(tab ? { 'aria-selected': active } : { 'aria-checked': active })}
-            disabled={o.disabled}
-            tabIndex={i === tabStop ? 0 : -1}
-            onClick={() => onChange(o.value)}
-            onKeyDown={(e) => onKeyDown(e, i)}
-            className={cn(
-              'shrink-0 cursor-pointer rounded-field border-0 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-              size === 'sm'
-                ? 'min-h-9 min-w-10 px-2.5 text-xs max-sm:min-h-10'
-                : 'min-h-11 min-w-12 px-3.5 text-sm',
-              fill && 'max-sm:min-w-0 max-sm:flex-1 max-sm:shrink max-sm:px-1',
-              active ? 'bg-btn text-btntext' : 'bg-transparent text-muted hover:text-text',
-            )}
-          >
-            {o.label}
-          </button>
-        );
-      })}
+      {options.map((o, i) => (
+        <button
+          key={o.value}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
+          type="button"
+          role="radio"
+          aria-checked={i === selected}
+          disabled={o.disabled}
+          tabIndex={i === tabStop ? 0 : -1}
+          onClick={() => onChange(o.value)}
+          onKeyDown={(e) => onKeyDown(e, i)}
+          className={cn(
+            'min-w-10 flex-auto cursor-pointer rounded-inner px-3 text-sm whitespace-nowrap transition-colors focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-w-0 max-sm:px-1',
+            i === selected ? 'selected' : 'text-muted hover:bg-surface2 hover:text-text',
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }

@@ -1,13 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { TimeSeriesChart, type TimeSeries } from '@/components/charts/time-series-chart';
+import { ActionLink } from '@/components/action-link';
 import { Segmented } from '@/components/segmented';
+import { Card, Hint, SectionHead } from '@/components/ui/card';
+import { BrandDot } from '@/components/ui/controls';
 import { useSeriesFiles } from '@/components/use-series-files';
 import { compareLine, findOption } from '@/lib/bandingkan';
 import { expectedFor, type DataCalendar } from '@/lib/calendar';
-import { COLOR_CLASSES } from '@/lib/data';
 import { mergeGaps, type ExplorerOption } from '@/lib/explorer';
 import { EMPTY, formatPct, formatRupiah } from '@/lib/format';
 import {
@@ -18,6 +19,8 @@ import {
   type TrendPeriod,
 } from '@/lib/home-matrix';
 import { cn } from '@/lib/utils';
+
+const PERIODS = TREND_PERIODS.map((p) => ({ value: p.value, label: p.label }));
 
 export interface HomeTrendProps {
   /** Opsi katalog untuk keenam series (1 g dan Tabungan Emas). */
@@ -71,86 +74,67 @@ export function HomeTrend({ options, asOf, calendar }: HomeTrendProps) {
   const gaps = useMemo(() => mergeGaps((lines ?? []).map((l) => l.line?.gaps ?? [])), [lines]);
 
   return (
-    <section className="wrap py-6">
-      <div className="flex flex-col gap-[18px] rounded-card border border-line bg-surface p-6 max-sm:p-4">
-        <div className="flex flex-wrap items-end justify-between gap-3.5">
-          <div>
-            <h2 className="serif m-0 text-[32px] max-sm:text-[26px]">Tren harga jual 1 gram</h2>
-            <p className="m-0 mt-1.5 text-sm text-muted">Tabungan Emas dihitung per gram.</p>
-          </div>
-          <Segmented
-            label="Periode"
-            options={TREND_PERIODS.map((p) => ({ value: p.value, label: p.label }))}
-            value={period}
-            onChange={setPeriod}
-          />
+    <section className="wrap pt-12">
+      <SectionHead title="Tren harga jual 1 gram" sub="Tabungan Emas dihitung per gram.">
+        <Segmented label="Periode" options={PERIODS} value={period} onChange={setPeriod} />
+      </SectionHead>
+      <Card className="overflow-hidden">
+        <div className="card-x card-y">
+          {error ? (
+            <Hint>Data gagal dimuat. Muat ulang halaman.</Hint>
+          ) : loading || !lines ? (
+            <Hint>Memuat data…</Hint>
+          ) : series.length === 0 ? (
+            <Hint>Tidak ada data pada periode ini.</Hint>
+          ) : (
+            <>
+              <TimeSeriesChart
+                series={series}
+                valueFormat="rupiah"
+                gaps={gaps}
+                gapStyle="subtle"
+                height={280}
+                legend={false}
+                ariaLabel={`Grafik harga jual 1 gram, ${days} hari terakhir, untuk Antam, UBS, Galeri24, Lotus Archi, EMASKU, dan Tabungan Emas`}
+              />
+              {gaps.length > 0 && (
+                <p data-testid="trend-gap-note" className="m-0 mt-2 text-xs text-muted">
+                  Area berarsir = hari tanpa data dari sumber.
+                </p>
+              )}
+            </>
+          )}
         </div>
 
-        {error ? (
-          <p className="m-0 py-10 text-center text-sm text-muted">
-            Data gagal dimuat. Muat ulang halaman.
-          </p>
-        ) : loading || !lines ? (
-          <p className="m-0 py-10 text-center text-sm text-muted">Memuat data…</p>
-        ) : series.length === 0 ? (
-          <p className="m-0 py-10 text-center text-sm text-muted">
-            Tidak ada data pada periode ini.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-1.5">
-            <TimeSeriesChart
-              series={series}
-              valueFormat="rupiah"
-              gaps={gaps}
-              gapStyle="subtle"
-              height={280}
-              legend={false}
-              ariaLabel={`Grafik harga jual 1 gram, ${days} hari terakhir, untuk Antam, UBS, Galeri24, Lotus Archi, EMASKU, dan Tabungan Emas`}
-            />
-            {gaps.length > 0 && (
-              <p data-testid="trend-gap-note" className="m-0 text-xs text-faint">
-                Area berarsir = hari tanpa data dari sumber.
-              </p>
-            )}
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="cells grid-cols-1 border-t border-line sm:grid-cols-3">
           {TREND_DEFS.map((d) => {
             const line = lines?.find((l) => l.d.id === d.id)?.line;
             const s = line ? trendStats(line.points) : null;
             const chg = s?.changePct ?? null;
             return (
-              <div
-                key={d.id}
-                data-testid="trend-stat"
-                className="flex flex-col gap-2 rounded-xl border border-line px-3.5 py-3"
-              >
+              <div key={d.id} data-testid="trend-stat" className="flex flex-col gap-2 p-4 md:px-6">
                 <span className="flex items-center gap-2 text-sm font-semibold">
-                  <span
-                    aria-hidden="true"
-                    className={cn('size-2 flex-none rounded-[2px]', COLOR_CLASSES[d.color].bg)}
-                  />
+                  <BrandDot color={d.color} />
                   <span title={d.brandName} className="min-w-0 truncate">
                     {d.brandName}
                   </span>
                   <span
                     className={cn(
-                      'num ml-auto flex-none font-semibold whitespace-nowrap',
+                      'ml-auto flex-none whitespace-nowrap',
                       chg === null ? 'text-muted' : chg >= 0 ? 'text-up' : 'text-down',
                     )}
                   >
                     {chg === null ? EMPTY : formatPct(chg, 1)}
                   </span>
                 </span>
-                <div className="num flex flex-col gap-1 text-xs">
+                <div className="flex flex-col gap-1 text-xs">
                   {[
                     ['Tertinggi', s?.hi],
                     ['Terendah', s?.lo],
                     ['Rata-rata', s?.avg],
                   ].map(([label, v]) => (
                     <span key={label as string} className="flex justify-between gap-2">
-                      <span className="text-faint">{label}</span>
+                      <span className="text-muted">{label}</span>
                       <span>{typeof v === 'number' ? formatRupiah(v) : EMPTY}</span>
                     </span>
                   ))}
@@ -160,15 +144,10 @@ export function HomeTrend({ options, asOf, calendar }: HomeTrendProps) {
           })}
         </div>
 
-        <div className="flex justify-end text-sm">
-          <Link
-            href="/explorer?r=Semua"
-            className="font-semibold text-gold no-underline hover:text-text"
-          >
-            Buka riwayat lengkap sejak 2010 →
-          </Link>
+        <div className="card-x flex justify-end border-t border-line py-4">
+          <ActionLink href="/explorer?r=Semua">Buka riwayat lengkap sejak 2010</ActionLink>
         </div>
-      </div>
+      </Card>
     </section>
   );
 }

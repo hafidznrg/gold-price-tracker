@@ -9,13 +9,7 @@ import { cn } from '@/lib/utils';
 export function SiteNav({ className }: { className?: string }) {
   const pathname = usePathname() ?? '/';
   return (
-    <nav
-      aria-label="Navigasi utama"
-      className={cn(
-        '-mx-1 flex gap-0.5 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-        className,
-      )}
-    >
+    <nav aria-label="Navigasi utama" className={cn('scroll-x -mx-3 flex gap-1', className)}>
       {NAV_ITEMS.map((item) => {
         const active = isActivePath(pathname, item.href);
         return (
@@ -24,11 +18,11 @@ export function SiteNav({ className }: { className?: string }) {
             href={item.href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'inline-flex min-h-10 shrink-0 items-center rounded-full px-3 text-sm whitespace-nowrap no-underline xl:min-h-9 xl:px-3.5',
+              'inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-sm whitespace-nowrap no-underline focus-visible:-outline-offset-2',
               active
                 ? // gold-strong: kontras di atas goldsoft ≥ 4,5:1 di kedua tema (terang 5,0 vs gold 4,3).
                   'bg-goldsoft font-semibold text-gold-strong hover:text-gold-strong'
-                : 'text-muted hover:text-text',
+                : 'text-muted hover:bg-surface2 hover:text-text',
             )}
           >
             {item.label}

@@ -28,7 +28,6 @@ export default function ExplorerPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Riwayat harga"
         title="Telusuri setiap seri harga"
         lead="Bandingkan brand di berat yang sama. Setiap pengaturan tersimpan di URL sehingga bisa dibagikan apa adanya."
       />
@@ -37,7 +36,7 @@ export default function ExplorerPage() {
           fallback={
             // Tinggi dipesan (≈ papan Explorer) agar footer tidak melompat saat papan menggantikan fallback.
             <div className="min-h-[1500px] sm:min-h-[1000px]">
-              <p className="wrap py-10 text-sm text-muted">Memuat Riwayat harga…</p>
+              <p className="wrap py-12 text-sm text-muted">Memuat Riwayat harga…</p>
             </div>
           }
         >

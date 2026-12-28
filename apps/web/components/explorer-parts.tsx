@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { colorVar, SOURCE_LABELS, type PriceField } from '@/lib/data';
 import {
   optionBrandName,
@@ -11,9 +11,6 @@ import { cn } from '@/lib/utils';
 
 // Potongan kecil yang dipakai bersama papan Riwayat harga, baris kontrol, dan pop-up Lanjutan.
 
-export const FIELD =
-  'h-11 w-full rounded-field border border-line bg-surface2 px-3 text-sm text-text';
-export const FIELD_LABEL = 'flex min-w-0 flex-col gap-1.5 text-xs font-medium text-muted';
 export const PRICE_LABEL: Record<PriceField, string> = { sell: 'Jual', buyback: 'Buyback' };
 export const DIR_CLASS = { up: 'text-up', down: 'text-down', flat: 'text-muted' } as const;
 
@@ -86,65 +83,27 @@ export function seriesMeta(o: ExplorerOption, price: PriceField, perGram = false
     .join(' · ');
 }
 
-export function PriceTag({ price }: { price: PriceField }) {
+export function Swatch({ color, dashed }: { color: string; dashed: boolean }) {
   return (
-    <span className="flex-none rounded-full border border-line bg-surface px-1.5 py-px text-2xs font-semibold uppercase tracking-[.06em] text-muted">
-      {PRICE_LABEL[price]}
-    </span>
-  );
-}
-
-export function Swatch({
-  color,
-  dashed,
-  width = 26,
-  className,
-}: {
-  color: string;
-  dashed: boolean;
-  width?: number;
-  className?: string;
-}) {
-  return (
-    <svg
-      width={width}
-      height="10"
-      viewBox={`0 0 ${width} 10`}
-      aria-hidden="true"
-      className={cn('flex-none', className)}
-    >
+    <svg width="20" height="8" viewBox="0 0 20 8" aria-hidden="true" className="flex-none">
       <path
-        d={`M1 5 H${width - 1}`}
+        d="M1 4 H19"
         fill="none"
         stroke={colorVar(color as never)}
-        strokeWidth="2.4"
+        strokeWidth="2.2"
         strokeLinecap="round"
-        strokeDasharray={dashed ? '4 3' : undefined}
+        strokeDasharray={dashed ? '5 4' : undefined}
       />
     </svg>
   );
 }
 
-export function Hint({ children }: { children: ReactNode }) {
-  return <p className="m-0 py-10 text-center text-sm text-muted">{children}</p>;
-}
-
+/** Panah buka/tutup; berputar saat terbuka. */
 export function Chevron({ open, className }: { open?: boolean; className?: string }) {
   return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
+    <ChevronDown
       aria-hidden="true"
-      className={cn(
-        'flex-none fill-none stroke-current stroke-[2.6] text-faint transition-transform',
-        open && 'rotate-180',
-        className,
-      )}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
+      className={cn('text-muted transition-transform', open && 'rotate-180', className)}
+    />
   );
 }

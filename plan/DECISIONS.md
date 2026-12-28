@@ -760,3 +760,16 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - Data harian dibaca dari halaman yang dibuka di browser biasa (tanpa stealth), sekali sehari, lalu dimasukkan dengan `scrape --source logammulia --raw <file> --raw-sha256 <hash>` dan `merge`. Parser dan validasi sama; hash dihitung di halaman agar salinan pasti utuh.
 - Tidak memakai proxy, rotasi IP, atau penyamaran tambahan. Bila browser biasa juga ditolak, berhenti dan jangan mencoba ulang.
 **Konsekuensi:** data Logam Mulia bergantung pada komputer pemilik. Hari yang terlewat hanya bisa ditambal untuk 1 g dari grafik (maks. 6 bulan). Solusi jangka panjang tetap akses resmi dari Antam (D-24).
+
+### D-83 — Design system v2: bentuk punya satu arti, skala dipangkas dan dijaga tes (mengubah D-50, D-62)
+
+**Konteks:** audit gaya terhitung di 7 halaman × 5 tampilan menemukan 33 nilai padding/margin, 20 gap, 14 radius, 5 gaya garis, dan 21 ukuran huruf. Kolom isian bergaris `--line` hanya 1,2–1,3:1 (WCAG 1.4.11 minta 3:1) dan tampak sama dengan kotak catatan; segmen terpilih tampak sama dengan tombol utama; ada lima gaya "terpilih".
+**Keputusan (pilihan tipografi dan ikon oleh pemilik, 28 Des 2026):**
+- **Satu arti per bentuk:** tepi `--edge` (≥ 3:1) = bisa ditekan atau diketik; isian `--surface2` tanpa garis = informasi; hitam = lakukan; emas = terpilih atau nilai terbaik. Tanpa garis aksen di sisi, gradasi hias, atau kotak putus-putus.
+- **Skala tertutup:** spasi 2·4·8·12·16·24·32·48·64, radius 16/12/8/4/penuh, delapan ukuran huruf (12–48), tebal 400/600, satu bayangan. Skala bawaan Tailwind dimatikan di `globals.css`; `design-system.test.ts` gagal bila komponen memakai nilai lain.
+- **Tipografi:** Instrument Serif hanya untuk judul di atas latar halaman, logo, tagline. Semua angka Inter.
+- **Ikon:** hanya Lucide (16 px, navigasi 20 px, garis 1,75), kecuali logo dan merek GitHub. Kelipatan = panah naik, Lanjutan = penggeser.
+- **Komponen bersama:** `Card`/`CardHead`/`SectionHead`, `Stat`, `Field`, `Chip`, `Switch`, `Modal`, `Button`, `ActionLink`. Kedua pop-up memakai `<dialog>` bawaan (fokus terkunci).
+- **Dihapus:** meteran di kartu harga (batang terpanjang berarti spread tersempit), eyebrow yang mengulang nama tab, kotak "Estimasi, bukan valuasi" ganda, sparkline, orientasi vertikal BarChart, `tw-animate-css`, `--navy`.
+- **HP:** kontrol Riwayat harga menjadi grid 2×2 berlabel; peristiwa yang berdekatan di grafik sempit dijarangkan. Chip header bertulis "Dicek …" agar tidak tertukar dengan "Diperbarui …" di beranda.
+**Konsekuensi:** nilai baru harus masuk lewat token, bukan komponen. File `.dc.html` di `plan/mockup/` tidak diperbarui; bila berbeda, `globals.css` yang berlaku.

@@ -28,7 +28,7 @@ export function SourceStamp({
   bare?: boolean;
 }) {
   const line = (
-    <p className={cn('m-0 text-xs leading-normal text-faint', bare && className)}>
+    <p className={cn('m-0 text-xs text-muted', bare && className)}>
       {sourceStampText(source, date, at)}
       {children ? <> · {children}</> : null}
     </p>

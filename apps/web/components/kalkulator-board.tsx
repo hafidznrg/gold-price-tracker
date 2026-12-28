@@ -1,9 +1,14 @@
 'use client';
 
+import { Minus, Plus } from 'lucide-react';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TimeSeriesChart, type TimeSeries } from '@/components/charts/time-series-chart';
 import { SourceStamp } from '@/components/source-stamp';
+import { Button, TextButton } from '@/components/ui/button';
+import { Card, CardHead, Hint } from '@/components/ui/card';
+import { Field } from '@/components/ui/controls';
+import { Stat } from '@/components/ui/stat';
 import { useSeriesFiles } from '@/components/use-series-files';
 import { COMPARE_DEFS, findOption, type CompareDef } from '@/lib/bandingkan';
 import { expectedFor, labelGaps, type DataCalendar } from '@/lib/calendar';
@@ -61,23 +66,12 @@ export interface KalkulatorBoardProps {
   calendar: DataCalendar;
 }
 
-const FIELD =
-  'h-10 w-full rounded-field border border-line bg-surface2 px-3 text-sm text-text disabled:cursor-not-allowed disabled:text-muted';
-const PANEL = 'min-w-0 rounded-card border border-line bg-surface p-5 max-sm:p-4';
-const STEP_BTN =
-  'size-10 flex-none cursor-pointer rounded-field border border-line bg-surface2 text-lg text-text disabled:cursor-not-allowed disabled:opacity-50';
-
 const CUSTOM_W = '__custom';
-const LINK_BTN = 'cursor-pointer border-0 bg-transparent p-0 text-xs text-gold underline';
 
 const sourceLabel = (d: CompareDef) => `${d.sourceName} · ${d.brandName}`;
 /** Tempat jual: Antam di Galeri24 punya dua buyback, jadi labelnya dibedakan (D-64). */
 const sellName = (d: CompareDef) => d.sellLabel ?? sourceLabel(d);
 const unitWord = (d: CompareDef) => (d.linear ? 'porsi' : 'keping');
-
-function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="m-0 py-10 text-center text-sm text-muted">{children}</p>;
-}
 
 /** Penjelasan kenapa harga beli tidak ditemukan, beserta saran tanggal. */
 function missingText(q: Extract<BuyQuote, { ok: false }>, label: string, date: string): string {
@@ -309,37 +303,28 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
 
   return (
     <>
-      <section className="wrap flex flex-wrap items-stretch gap-[22px] pb-[22px]">
+      <section className="wrap grid gap-6 pb-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <form
           aria-label="Data pembelian"
           onSubmit={(e) => e.preventDefault()}
-          className={cn(
-            PANEL,
-            'flex flex-[1_1_340px] flex-col gap-3 rounded-[22px] p-5 max-sm:p-4',
-          )}
+          className="card card-x card-y flex flex-col gap-4"
         >
-          <h2 className="m-0 text-base font-semibold">Pembelian</h2>
+          <h2 className="m-0 text-lg font-semibold">Pembelian</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-1">
-              <label htmlFor="kalk-date" className="text-xs text-muted">
-                Tanggal beli
-              </label>
+            <Field label="Tanggal beli" htmlFor="kalk-date">
               <input
                 id="kalk-date"
                 type="date"
-                className={FIELD}
+                className="field"
                 value={state.date}
                 max={asOf}
                 onChange={(e) => e.target.value && commit({ date: e.target.value })}
               />
-            </div>
-            <div className="flex min-w-0 flex-col gap-1">
-              <label htmlFor="kalk-buy" className="text-xs text-muted">
-                Dibeli di
-              </label>
+            </Field>
+            <Field label="Dibeli di" htmlFor="kalk-buy">
               <select
                 id="kalk-buy"
-                className={FIELD}
+                className="field"
                 value={buyDef.id}
                 onChange={(e) => commit({ buyId: e.target.value })}
               >
@@ -350,16 +335,13 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
                   </option>
                 ))}
               </select>
-            </div>
+            </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex min-w-0 flex-col gap-1">
-              <label htmlFor="kalk-w" className="text-xs text-muted">
-                Gramasi
-              </label>
+          <div className="grid grid-cols-2 gap-3 max-[359px]:grid-cols-1">
+            <Field label="Gramasi" htmlFor="kalk-w">
               <select
                 id="kalk-w"
-                className={FIELD}
+                className="field"
                 value={customActive ? CUSTOM_W : String(state.w)}
                 onChange={(e) => {
                   if (e.target.value === CUSTOM_W) {
@@ -380,7 +362,7 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
                 {canCustom ? <option value={CUSTOM_W}>Berat lain…</option> : null}
               </select>
               {customActive ? (
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <input
                     id="kalk-w-custom"
                     type="number"
@@ -389,7 +371,7 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
                     min={CUSTOM_WEIGHT_MIN}
                     max={CUSTOM_WEIGHT_MAX}
                     step={0.01}
-                    className={cn(FIELD, 'num min-w-0')}
+                    className={'field'}
                     value={customText}
                     onChange={(e) => {
                       setCustomText(e.target.value);
@@ -403,21 +385,18 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
                   <span className="text-xs text-muted">gram</span>
                 </div>
               ) : null}
-            </div>
-            <div className="flex min-w-0 flex-col gap-1">
-              <label htmlFor="kalk-qty" className="text-xs text-muted">
-                Jumlah {unit}
-              </label>
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  className={STEP_BTN}
+            </Field>
+            <Field label={`Jumlah ${unit}`} htmlFor="kalk-qty">
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  icon
                   aria-label={`Kurangi ${unit}`}
                   disabled={state.qty <= 1}
                   onClick={() => stepQty(-1)}
                 >
-                  −
-                </button>
+                  <Minus aria-hidden="true" />
+                </Button>
                 <input
                   id="kalk-qty"
                   type="number"
@@ -425,7 +404,7 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
                   min={1}
                   max={MAX_QTY}
                   step={1}
-                  className={cn(FIELD, 'num min-w-0 px-1 text-center')}
+                  className={'field px-1 text-center'}
                   value={qtyText}
                   onChange={(e) => {
                     setQtyText(e.target.value);
@@ -434,41 +413,44 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
                   }}
                   onBlur={() => setQtyText(String(state.qty))}
                 />
-                <button
-                  type="button"
-                  className={STEP_BTN}
+                <Button
+                  variant="outline"
+                  icon
                   aria-label={`Tambah ${unit}`}
                   disabled={state.qty >= MAX_QTY}
                   onClick={() => stepQty(1)}
                 >
-                  +
-                </button>
+                  <Plus aria-hidden="true" />
+                </Button>
               </div>
-            </div>
+            </Field>
           </div>
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <label htmlFor="kalk-paid" className="text-xs text-muted">
+          <Field
+            htmlFor="kalk-paid"
+            label={
+              <>
                 Total harga beli (Rp)
                 {state.paid !== null && official ? (
-                  <span className="ml-1.5 rounded-full bg-surface2 px-1.5 py-0.5 text-[11px] text-gold">
-                    diubah
+                  <span className="font-normal text-muted">
+                    {' · '}
+                    <span>diubah</span>
                   </span>
                 ) : null}
-              </label>
-              {state.paid !== null && official ? (
-                <button
-                  type="button"
-                  className={LINK_BTN}
+              </>
+            }
+            aside={
+              state.paid !== null && official ? (
+                <TextButton
                   onClick={() => {
                     setPaidDraft(null);
                     commit({ paid: null });
                   }}
                 >
                   Kembalikan ke harga resmi
-                </button>
-              ) : null}
-            </div>
+                </TextButton>
+              ) : null
+            }
+          >
             <input
               id="kalk-paid"
               type="text"
@@ -477,7 +459,7 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
               placeholder={needPaid ? 'Isi total harga beli' : undefined}
               aria-required={needPaid || undefined}
               aria-describedby="kalk-paid-note"
-              className={cn(FIELD, 'num')}
+              className={'field'}
               ref={paidRef}
               value={paidShown}
               onKeyDown={(e) => {
@@ -515,7 +497,7 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
               }}
               onBlur={() => setPaidDraft(null)}
             />
-            <p id="kalk-paid-note" className="m-0 text-xs leading-relaxed text-muted">
+            <p id="kalk-paid-note" className="m-0 text-xs text-muted">
               {official
                 ? `Harga resmi ${sourceLabel(buyDef)}, ${formatDate(official.date)}. Ubah bila Anda membayar berbeda.`
                 : ready
@@ -524,25 +506,23 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
               Khusus emas batangan 24K merek yang dilacak (bukan perhiasan), tanpa potongan tempat
               buyback. Nominal yang diubah ikut tersimpan di tautan.
             </p>
-          </div>
-          <div
-            className="rounded-[12px] bg-surface2 px-3.5 py-2.5 text-sm leading-[1.5] text-muted"
-            aria-live="polite"
-          >
+          </Field>
+          <div className="inset-note text-sm text-muted" aria-live="polite">
             {!ready ? (
               'Memuat harga beli…'
             ) : state.paid !== null && buyEff ? (
               <>
-                Harga beli: <b className="num text-text">{formatRupiah(buyEff.price)}</b> per {unit}{' '}
-                (total <span className="num">{formatRupiah(state.paid)}</span> ÷{' '}
-                {formatNumber(state.qty)}), sesuai isian Anda.
+                Harga beli: <b className="font-semibold text-text">{formatRupiah(buyEff.price)}</b>{' '}
+                per {unit} (total {formatRupiah(state.paid)} ÷ {formatNumber(state.qty)}), sesuai
+                isian Anda.
               </>
             ) : quote?.ok ? (
               <>
-                Harga beli: <b className="num text-text">{formatRupiah(quote.price)}</b> per {unit}
+                Harga beli: <b className="font-semibold text-text">{formatRupiah(quote.price)}</b>{' '}
+                per {unit}
                 {buyDef.linear ? ` (${wText}, dari harga per gram × berat)` : ''}
                 {isLm ? ' (harga dasar Logam Mulia, belum termasuk PPh 0,25%)' : ''}, dari data{' '}
-                <b className="num text-text">{formatDate(quote.date)}</b>
+                <b className="font-semibold text-text">{formatDate(quote.date)}</b>
                 {quote.daysOff > 0 ? ` (${quote.daysOff} hari sebelum tanggal beli)` : ''}: nilai
                 terakhir ≤ tanggal beli, toleransi {CALCULATOR_TOLERANCE_DAYS} hari.
               </>
@@ -552,13 +532,12 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
                 {quote.suggest ? (
                   <>
                     {' '}
-                    <button
-                      type="button"
+                    <TextButton
                       onClick={() => commit({ date: quote.suggest! })}
-                      className="cursor-pointer border-0 bg-transparent p-0 text-sm text-gold underline"
+                      className="text-sm"
                     >
                       Pakai {formatDate(quote.suggest)}
-                    </button>{' '}
+                    </TextButton>{' '}
                     atau isi total harga beli.
                   </>
                 ) : (
@@ -571,15 +550,13 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
               EMPTY
             )}
           </div>
-          <div className="h-px bg-line" />
-          <h2 className="m-0 text-base font-semibold">Penjualan kembali</h2>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="kalk-sell" className="text-xs text-muted">
-              Dijual ke (buyback)
-            </label>
+          <h2 className="m-0 border-t border-line pt-6 text-lg font-semibold max-sm:pt-4">
+            Penjualan kembali
+          </h2>
+          <Field label="Dijual ke" hint="(harga buyback)" htmlFor="kalk-sell">
             <select
               id="kalk-sell"
-              className={FIELD}
+              className="field"
               value={sellDef?.id ?? ''}
               disabled={!sellDef}
               aria-describedby={sellDef ? undefined : 'kalk-sell-note'}
@@ -598,46 +575,34 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
               })}
             </select>
             {sellDef ? null : (
-              <p id="kalk-sell-note" className="m-0 mt-1 text-xs leading-relaxed text-muted">
+              <p id="kalk-sell-note" className="m-0 text-xs text-muted">
                 {nearestW ? (
                   <>
                     Buyback {buyDef.brandName} tidak tersedia untuk {wText}.{' '}
-                    <button
-                      type="button"
-                      onClick={() => commit({ w: nearestW })}
-                      className="cursor-pointer border-0 bg-transparent p-0 text-xs text-gold underline"
-                    >
+                    <TextButton onClick={() => commit({ w: nearestW })}>
                       Pakai {formatWeight(nearestW)}
-                    </button>
+                    </TextButton>
                   </>
                 ) : (
                   `Belum ada sumber buyback untuk emas ${buyDef.brandName}. Harga beli tetap ditampilkan di atas.`
                 )}
               </p>
             )}
-          </div>
+          </Field>
         </form>
 
-        <div
-          className={cn(
-            PANEL,
-            'flex flex-[1.4_1_460px] flex-col gap-3.5 rounded-[22px] p-5 max-sm:p-4',
-          )}
-        >
+        <Card pad className="flex flex-col gap-4">
           {o && result ? (
             <>
               <div>
-                <div className="eyebrow text-faint">{headline} jika dijual hari ini</div>
+                <h2 className="m-0 text-lg font-semibold">{headline} jika dijual hari ini</h2>
                 <div
-                  className={cn(
-                    'num serif mt-2 text-[60px] leading-none break-words max-sm:text-[44px]',
-                    tone,
-                  )}
+                  className={cn('figure mt-2 text-4xl break-words max-sm:text-3xl', tone)}
                   data-testid="kalk-profit"
                 >
                   {formatChangeRupiah(o.profit)}
                 </div>
-                <div className={cn('num mt-2.5 text-base font-semibold', tone)}>
+                <div className={cn('mt-2 text-base font-semibold', tone)}>
                   {formatPct(o.profitPct)}{' '}
                   <span className="font-normal text-muted">
                     dalam {formatHold(o.holdDays)}
@@ -645,54 +610,50 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
                   </span>
                 </div>
               </div>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-px overflow-hidden rounded-[16px] border border-line bg-line">
-                <div className="bg-surface p-3.5">
-                  <div className="text-xs text-faint">Modal</div>
-                  <div className="num mt-1.5 text-xl font-semibold">{formatRupiah(o.modal)}</div>
-                  <div className="num mt-1 text-xs text-muted">
-                    {formatNumber(o.qty)} × {formatRupiah(o.buyPrice)}
-                  </div>
-                </div>
-                <div className="bg-surface p-3.5">
-                  <div className="text-xs text-faint">Nilai jual hari ini</div>
-                  <div className="num mt-1.5 text-xl font-semibold">{formatRupiah(o.value)}</div>
-                  <div className="num mt-1 text-xs text-muted">
-                    {formatNumber(o.qty)} × {formatRupiah(o.sellPrice)}
-                  </div>
-                </div>
-                <div className="bg-surface p-3.5">
-                  <div className="text-xs text-faint">
-                    {result.be.reached ? 'Titik impas tercapai' : 'Titik impas'}
-                  </div>
-                  <div className="num mt-1.5 text-xl font-semibold">
-                    {result.be.reached
-                      ? result.be.truncated && result.be.since === result.be.firstDate
-                        ? `≤ ${formatDate(result.be.since!)}`
-                        : formatDate(result.be.since!)
-                      : 'Belum tercapai'}
-                  </div>
-                  <div className="num mt-1 text-xs text-muted">
-                    {result.be.reached
-                      ? `buyback ≥ ${formatRupiah(result.be.price)} per ${unit} sejak itu`
-                      : `butuh buyback ${formatRupiah(result.be.price)} per ${unit} (${formatPct(o.breakEvenGapPct)} dari sekarang)`}
-                  </div>
+              <div className="overflow-hidden rounded-control border border-line">
+                <div className="cells grid-cols-1 sm:grid-cols-3">
+                  <Stat
+                    label="Modal"
+                    value={formatRupiah(o.modal)}
+                    sub={`${formatNumber(o.qty)} × ${formatRupiah(o.buyPrice)}`}
+                  />
+                  <Stat
+                    label="Nilai jual hari ini"
+                    value={formatRupiah(o.value)}
+                    sub={`${formatNumber(o.qty)} × ${formatRupiah(o.sellPrice)}`}
+                  />
+                  <Stat
+                    label={result.be.reached ? 'Titik impas tercapai' : 'Titik impas'}
+                    value={
+                      result.be.reached
+                        ? result.be.truncated && result.be.since === result.be.firstDate
+                          ? `≤ ${formatDate(result.be.since!)}`
+                          : formatDate(result.be.since!)
+                        : 'Belum tercapai'
+                    }
+                    sub={
+                      result.be.reached
+                        ? `buyback ≥ ${formatRupiah(result.be.price)} per ${unit} sejak itu`
+                        : `butuh buyback ${formatRupiah(result.be.price)} per ${unit} (${formatPct(o.breakEvenGapPct)} dari sekarang)`
+                    }
+                  />
                 </div>
               </div>
               {diff ? (
-                <p className="num m-0 text-sm text-muted" data-testid="kalk-diff">
+                <p className="m-0 text-sm text-muted" data-testid="kalk-diff">
                   {Math.abs(diff.pct) < 0.05
                     ? 'Sama dengan harga resmi'
                     : `${formatNumber(Math.abs(diff.pct), 1)}% ${diff.pct > 0 ? 'di atas' : 'di bawah'} harga resmi`}{' '}
                   ({formatRupiah(diff.officialTotal)}).
                   {diff.warn ? (
-                    <b className="ml-1 text-text" role="note">
+                    <b className="ml-1 font-semibold text-text" role="note">
                       Periksa lagi nominalnya.
                     </b>
                   ) : null}
                 </p>
               ) : null}
               {!result.be.reached && result.be.lastAbove ? (
-                <p className="num m-0 text-xs text-muted">
+                <p className="m-0 text-xs text-muted">
                   Terakhir buyback di atas harga beli: {formatDate(result.be.lastAbove)}.
                 </p>
               ) : null}
@@ -706,7 +667,7 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
               {sellNow &&
               sellNow.date < asOf &&
               daysBetween(sellNow.date, asOf) > CALCULATOR_TOLERANCE_DAYS ? (
-                <p className="num m-0 text-xs text-muted" role="note">
+                <p className="m-0 text-xs text-muted" role="note">
                   Buyback terbaru yang tercatat bertanggal {formatDate(sellNow.date)}.
                 </p>
               ) : null}
@@ -721,37 +682,37 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
             </>
           ) : (
             <div>
-              <div className="eyebrow text-faint">Untung/rugi jika dijual hari ini</div>
-              <div className="num serif mt-2 text-[60px] leading-none text-faint max-sm:text-[44px]">
-                {EMPTY}
-              </div>
-              <p className="m-0 mt-3 text-sm leading-relaxed text-muted" role="status">
+              <h2 className="m-0 text-lg font-semibold">Untung/rugi jika dijual hari ini</h2>
+              <div className="figure mt-2 text-4xl text-muted max-sm:text-3xl">{EMPTY}</div>
+              <p className="m-0 mt-2 text-sm text-muted" role="status">
                 {status ?? 'Lengkapi data pembelian.'}
               </p>
             </div>
           )}
-          <p className="m-0 text-xs leading-[1.6] text-muted">
+          <p className="m-0 mt-auto border-t border-line pt-4 text-xs text-muted">
             Belum memperhitungkan PPh 22 yang dapat dipotong saat menjual kembali
             {isLm ? ' dan PPh 0,25% pada pembelian Logam Mulia (harga dasar)' : ''}. Hitungan ini
             bukan rekomendasi investasi.
           </p>
-        </div>
+        </Card>
       </section>
 
-      <section className="wrap pb-16">
-        <div className={cn(PANEL, 'rounded-[22px]')}>
-          <h2 className="m-0 text-xl font-semibold max-sm:text-lg">
-            Nilai jual sejak tanggal beli
-          </h2>
-          <p className="num m-0 mt-1.5 mb-3 text-sm text-muted">
-            {buyLabel}
-            {sellDef ? ` · dijual ke ${sellName(sellDef)}` : ''}
-            {chart?.first && chart.last
-              ? ` · ${formatDate(chart.first)} – ${formatDate(chart.last)}`
-              : ''}
-            {' · '}
-            {formatNumber(state.qty)} {unit}
-          </p>
+      <section className="wrap">
+        <Card pad>
+          <CardHead
+            className="mb-4"
+            title="Nilai jual sejak tanggal beli"
+            sub={[
+              buyLabel,
+              sellDef ? `dijual ke ${sellName(sellDef)}` : null,
+              chart?.first && chart.last
+                ? `${formatDate(chart.first)} – ${formatDate(chart.last)}`
+                : null,
+              `${formatNumber(state.qty)} ${unit}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          />
           {error ? (
             <Hint>Data gagal dimuat. Muat ulang halaman.</Hint>
           ) : loading ? (
@@ -773,13 +734,13 @@ export function KalkulatorBoard({ options, asOf, calendar }: KalkulatorBoardProp
             />
           )}
           {sellOpt && sellOpt.first.buyback && !loading ? (
-            <p className="m-0 mt-3 text-xs text-faint" role="note">
+            <p className="m-0 mt-4 text-xs text-muted" role="note">
               Garis hanya digambar di tanggal ada buyback (data {sellName(sellDef!)} mulai{' '}
               {formatDate(sellOpt.first.buyback)}); hari tanpa data berupa celah, bukan garis
               tersambung.
             </p>
           ) : null}
-        </div>
+        </Card>
       </section>
     </>
   );

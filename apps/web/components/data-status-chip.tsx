@@ -3,7 +3,7 @@ import { readMeta } from '@/lib/data/load-fs';
 import { LiveDot } from '@/components/live-dot';
 
 /**
- * Chip di header (mockup: "● Data 30 Okt 2026 · 21.10 WIB"): tanggal dan jam keberhasilan scrape
+ * Status di header ("● Dicek 30 Okt 2026, 21.10 WIB", tanpa bingkai karena tidak bisa ditekan): tanggal dan jam keberhasilan scrape
  * harga terbaru dari meta.json. Server component, dirender saat build. Titik hijau bila data ≤ 2
  * hari saat build, abu-abu bila lebih lama.
  */
@@ -21,10 +21,12 @@ export function DataStatusChip() {
   const time = latestAt ? formatTimeWib(latestAt) : null;
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-[7px] text-xs max-sm:px-2.5 whitespace-nowrap text-muted">
-      <LiveDot live={maxAge <= 2} className="size-[7px]" />
-      <span className="max-sm:sr-only">Data</span> {day}
-      {time ? <span className="max-sm:hidden"> · {time}</span> : null}
+    <span className="inline-flex items-center gap-2 text-xs whitespace-nowrap text-muted">
+      <LiveDot live={maxAge <= 2} />
+      <span>
+        Dicek {day}
+        {time ? <span className="max-sm:hidden">, {time}</span> : null}
+      </span>
     </span>
   );
 }

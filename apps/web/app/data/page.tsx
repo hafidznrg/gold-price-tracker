@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import { DataAge } from '@/components/data-age';
 import { PageIntro } from '@/components/page-intro';
 import { DownloadDialog } from '@/components/download-dialog';
-import { variantLabel, type ColorToken, type DownloadEntry } from '@/lib/data';
+import { SectionHead } from '@/components/ui/card';
+import { BrandDot } from '@/components/ui/controls';
+import { variantLabel, type DownloadEntry } from '@/lib/data';
 import { readMeta } from '@/lib/data/load-fs';
 import { formatDate, formatNumber, formatRupiah, formatTimeWib, formatWeight } from '@/lib/format';
-import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Data',
@@ -33,18 +34,6 @@ const DESC: Record<string, string> = {
   usd_idr_jisdor: 'Kurs acuan Bank Indonesia, hari kerja',
   usd_idr_ecb: 'Dihitung dari EUR/IDR ÷ EUR/USD, 2 desimal',
   usd_idr_annual: 'World Bank WDI, rata-rata tahunan resmi untuk 1996–1998',
-};
-
-const DOT: Record<ColorToken, string> = {
-  antam: 'bg-antam',
-  ubs: 'bg-ubs',
-  g24: 'bg-g24',
-  lotus: 'bg-lotus',
-  emasku: 'bg-emasku',
-  tab: 'bg-tab',
-  spot: 'bg-spot',
-  gold: 'bg-gold',
-  muted: 'bg-muted',
 };
 
 const BRAND_NAME = {
@@ -105,24 +94,23 @@ function rangeText(d: DownloadEntry): string {
   return `${formatDate(d.first_date)} – ${formatDate(d.last_date)}`;
 }
 
+/** Tiga baris subgrid (judul · nilai terakhir · unduh) agar isi kartu sebaris selalu sejajar. */
 function DownloadCard({ d, builtAt }: { d: DownloadEntry; builtAt: string }) {
   const value = valueParts(d);
   const range = rangeText(d);
   return (
-    <article className="flex flex-col gap-4 rounded-card-sm border border-line bg-surface p-5">
-      <div className="flex items-start gap-2.5">
-        <span className={cn('mt-[6px] size-2.5 flex-none rounded-[3px]', DOT[d.color])} />
-        <div className="min-w-0">
-          <h3 className="m-0 text-[15px] font-semibold leading-snug">{d.label}</h3>
-          {DESC[d.id] ? (
-            <p className="m-0 mt-1 text-xs leading-[1.5] text-muted">{DESC[d.id]}</p>
-          ) : null}
-        </div>
+    <article className="card card-x card-y row-span-3 grid grid-rows-subgrid gap-4">
+      <div>
+        <h3 className="m-0 flex items-baseline gap-2 text-base font-semibold">
+          <BrandDot color={d.color} />
+          {d.label}
+        </h3>
+        {DESC[d.id] ? <p className="m-0 mt-1 text-xs text-muted">{DESC[d.id]}</p> : null}
       </div>
 
-      <div className="flex flex-col gap-1 rounded-control bg-surface2 px-4 py-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="whitespace-nowrap text-xs font-medium text-muted">Data terakhir</span>
+      <div className="inset-note flex flex-col gap-1 text-xs text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          Data terakhir
           <DataAge
             at={d.last_updated_at}
             date={d.last_date}
@@ -133,19 +121,19 @@ function DownloadCard({ d, builtAt }: { d: DownloadEntry; builtAt: string }) {
         </div>
         {value ? (
           <>
-            <div className="num mt-1 text-xl font-semibold leading-tight">{value.main}</div>
-            <div className="num text-xs leading-normal text-muted">{value.caption}</div>
+            <div className="figure text-lg text-text">{value.main}</div>
+            <div>{value.caption}</div>
           </>
         ) : (
-          <div className="mt-1 text-sm text-muted">Belum ada data</div>
+          <div className="text-sm">Belum ada data</div>
         )}
-        <div className="num mt-1.5 text-xs text-faint">{whenText(d)}</div>
+        <div>{whenText(d)}</div>
       </div>
 
-      <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4">
-        <div className="num flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-xs text-muted">
+      <div className="flex flex-col justify-end gap-3">
+        <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted">
           <span>{range}</span>
-          <span className="text-faint">{formatNumber(d.rows)} baris</span>
+          <span>{formatNumber(d.rows)} baris</span>
         </div>
         <DownloadDialog
           title={d.label}
@@ -157,63 +145,43 @@ function DownloadCard({ d, builtAt }: { d: DownloadEntry; builtAt: string }) {
   );
 }
 
-function SectionHead({ title, note }: { title: string; note: string }) {
-  return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-      <h2 className="serif m-0 text-[32px] max-sm:text-[26px]">{title}</h2>
-      <span className="text-xs text-muted">{note}</span>
-    </div>
-  );
-}
-
-const GRID = 'grid grid-cols-[repeat(auto-fit,minmax(min(270px,100%),1fr))] gap-3.5';
+const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))] gap-4';
 
 export default function DataPage() {
   const meta = readMeta();
-  const retail = meta.downloads.filter((d) => d.group === 'retail');
-  const macro = meta.downloads.filter((d) => d.group === 'macro');
+  const groups = [
+    {
+      title: 'Harga ritel',
+      sub: 'Emas batangan dan tabungan emas',
+      items: meta.downloads.filter((d) => d.group === 'retail'),
+    },
+    {
+      title: 'Pembanding dunia',
+      sub: 'Harga emas dunia dan kurs USD/IDR',
+      items: meta.downloads.filter((d) => d.group === 'macro'),
+    },
+  ].filter((g) => g.items.length > 0);
 
   return (
     <>
       <PageIntro
-        eyebrow="Data terbuka"
         title={
           <>
             Unduh <em>setiap seri</em>
           </>
         }
-        lead="Data mentah yang sama dengan yang dipakai grafik di situs ini, diperbarui otomatis setiap hari. Bebas dipakai untuk analisis pribadi."
-        aside={
-          <span className="rounded-full border border-line px-[13px] py-[9px] text-xs text-muted">
-            CSV UTF-8 · koma · tanggal Asia/Jakarta
-          </span>
-        }
+        lead="Data mentah yang sama dengan yang dipakai grafik di situs ini, diperbarui otomatis setiap hari. Bebas dipakai untuk analisis pribadi. Format CSV UTF-8 dipisah koma, tanggal Asia/Jakarta."
       />
-
-      <section className="wrap pb-[30px]">
-        <SectionHead title="Harga ritel" note="Emas batangan dan tabungan emas" />
-        <div className={GRID}>
-          {retail.map((d) => (
-            <DownloadCard key={d.id} d={d} builtAt={meta.built_at} />
-          ))}
-        </div>
-      </section>
-
-      <section className="wrap pb-16">
-        <SectionHead title="Pembanding dunia" note="Harga emas dunia dan kurs USD/IDR" />
-        {macro.length > 0 ? (
+      {groups.map((g) => (
+        <section key={g.title} className="wrap pb-12 last:pb-0">
+          <SectionHead title={g.title} sub={g.sub} />
           <div className={GRID}>
-            {macro.map((d) => (
+            {g.items.map((d) => (
               <DownloadCard key={d.id} d={d} builtAt={meta.built_at} />
             ))}
           </div>
-        ) : (
-          <div className="rounded-[20px] border border-dashed border-line bg-surface p-5 text-sm leading-[1.6] text-muted">
-            Seri pembanding dunia (emas XAU/USD dan kurs USD/IDR) belum dikumpulkan, jadi belum ada
-            berkas yang dapat diunduh. Kartu akan muncul di sini begitu datanya tersedia.
-          </div>
-        )}
-      </section>
+        </section>
+      ))}
     </>
   );
 }

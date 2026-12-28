@@ -261,8 +261,8 @@ export function formatTooltipDate(t: number): string {
 // Gaya ECharts bersama
 // ---------------------------------------------------------------------------
 
-/** Ukuran teks sumbu mockup (11,5 px, warna --faint). */
-export const AXIS_FONT_SIZE = 11.5;
+/** Ukuran teks sumbu (12 px = ukuran terkecil di situs, warna --faint). */
+export const AXIS_FONT_SIZE = 12;
 
 export function axisLabelStyle(t: ChartTokens) {
   return { color: t.faint, fontSize: AXIS_FONT_SIZE, fontFamily: t.fontFamily };
@@ -274,8 +274,8 @@ export function tooltipBoxStyle(t: ChartTokens) {
     backgroundColor: t.surface,
     borderColor: t.line,
     borderWidth: 1,
-    padding: [12, 14] as [number, number],
-    textStyle: { color: t.text, fontFamily: t.fontFamily, fontSize: 12.5 },
+    padding: [12, 16] as [number, number],
+    textStyle: { color: t.text, fontFamily: t.fontFamily, fontSize: 12 },
     extraCssText:
       'border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);font-variant-numeric:tabular-nums;min-width:220px;max-width:min(320px,85vw);white-space:normal;overflow:hidden;',
   };
@@ -314,12 +314,12 @@ export function tooltipHtml(title: string, rows: TooltipRow[], t: ChartTokens): 
   const body = rows
     .map(
       (r) =>
-        `<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:12.5px;padding:3px 0">` +
-        `<span style="display:flex;align-items:center;gap:7px;min-width:0">${lineSample(r.color, r.dashed)}` +
+        `<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:12px;padding:4px 0">` +
+        `<span style="display:flex;align-items:center;gap:8px;min-width:0">${lineSample(r.color, r.dashed)}` +
         `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.label)}</span></span>` +
         `<span style="flex:none;font-weight:600;color:${r.muted ? t.faint : t.text};white-space:nowrap">${escapeHtml(r.value)}</span></div>` +
         (r.detail
-          ? `<div style="font-size:11.5px;line-height:1.4;color:${t.muted};padding:0 0 3px 25px;overflow-wrap:anywhere">${escapeHtml(r.detail)}</div>`
+          ? `<div style="font-size:12px;line-height:16px;color:${t.muted};padding:0 0 4px 26px;overflow-wrap:anywhere">${escapeHtml(r.detail)}</div>`
           : ''),
     )
     .join('');

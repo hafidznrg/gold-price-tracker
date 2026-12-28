@@ -22,7 +22,6 @@ export default function KalkulatorPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Kalkulator"
         title={
           <>
             Kalau dijual hari ini, <em>untung berapa?</em>
@@ -35,7 +34,7 @@ export default function KalkulatorPage() {
           fallback={
             // Tinggi dipesan (≈ papan Kalkulator) agar footer tidak melompat saat papan menggantikan fallback.
             <div className="min-h-[1700px] sm:min-h-[1000px]">
-              <p className="wrap py-10 text-sm text-muted">Memuat Kalkulator…</p>
+              <p className="wrap py-12 text-sm text-muted">Memuat Kalkulator…</p>
             </div>
           }
         >

@@ -9,21 +9,20 @@ export default function NotFound() {
   return (
     <>
       <PageIntro
-        size="hero"
-        eyebrow="404"
         title={
           <>
             Halaman <em>tidak ditemukan</em>
           </>
         }
-        lead="Alamat ini tidak ada atau sudah dipindahkan. Kembali ke harga hari ini atau telusuri seri harga di Explorer."
+        lead="Alamat ini tidak ada atau sudah dipindahkan. Kembali ke harga hari ini atau telusuri riwayat harga."
+        leadOnMobile
       />
-      <section className="wrap flex flex-wrap gap-3 pb-16">
+      <section className="wrap flex flex-wrap gap-3">
         <Button asChild>
           <Link href="/">Ke Hari ini</Link>
         </Button>
         <Button asChild variant="outline">
-          <Link href="/explorer">Buka Explorer</Link>
+          <Link href="/explorer">Buka Riwayat harga</Link>
         </Button>
       </section>
     </>

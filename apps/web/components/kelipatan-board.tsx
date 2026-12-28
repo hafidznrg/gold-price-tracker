@@ -3,10 +3,13 @@
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useCallback, useMemo } from 'react';
 import { TimeSeriesChart, type TimeSeries } from '@/components/charts/time-series-chart';
+import { Swatch } from '@/components/explorer-parts';
 import { PageIntro } from '@/components/page-intro';
-import { InfoPopover } from '@/components/info-popover';
+import { InfoList, InfoPopover } from '@/components/info-popover';
 import { Segmented } from '@/components/segmented';
 import { SourceStamp } from '@/components/source-stamp';
+import { Card, CardHead, Hint, SectionHead } from '@/components/ui/card';
+import { Stat } from '@/components/ui/stat';
 import type { AnnualRow, LatestSpot } from '@/lib/data';
 import {
   AGGREGATIONS,
@@ -44,9 +47,8 @@ export interface KelipatanBoardProps {
   beforeTable?: React.ReactNode;
 }
 
-const PANEL = 'min-w-0 rounded-card border border-line bg-surface p-4 sm:px-5';
 const COLS =
-  'grid grid-cols-[72px_minmax(100px,.9fr)_minmax(150px,1.1fr)_minmax(100px,.9fr)_minmax(150px,1.1fr)_minmax(120px,1fr)_90px] items-center gap-x-3 px-6';
+  'grid grid-cols-[72px_minmax(100px,.9fr)_minmax(150px,1.1fr)_minmax(100px,.9fr)_minmax(150px,1.1fr)_minmax(120px,1fr)_90px] items-center gap-x-3 card-x';
 
 /** Seri bukan brand (D-52): `spot` solid, `spot` putus-putus, lalu `muted` solid. */
 const CONCEPTS: {
@@ -167,14 +169,12 @@ export function KelipatanBoard({ annual, until, spot, events, beforeTable }: Kel
   return (
     <>
       <PageIntro
-        eyebrow="Kelipatan · skala log"
         title={
           noData ? (
             'Berapa kali lipat harga emas naik'
           ) : (
             <>
-              Emas naik <em className="num">{formatMultiple(idr.last)}</em> dalam rupiah sejak{' '}
-              {base}
+              Emas naik <em>{formatMultiple(idr.last)}</em> dalam rupiah sejak {base}
             </>
           )
         }
@@ -188,129 +188,111 @@ export function KelipatanBoard({ annual, until, spot, events, beforeTable }: Kel
               }`
         }
       />
-      {!noData ? (
-        <section
-          className="wrap flex flex-wrap gap-2 pb-2.5 max-sm:flex-nowrap max-sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          aria-label="Ringkasan kelipatan"
-          // Di HP baris ini bisa digeser: perlu bisa difokus agar terjangkau keyboard (WCAG 2.1.1).
-          tabIndex={0}
-        >
-          {CONCEPTS.map((c) => {
-            const line = lines[c.id];
-            return (
-              <span
-                key={c.id}
-                className="num inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[10px] border border-line bg-surface px-3 py-1.5 text-sm"
-              >
-                <svg aria-hidden="true" width="18" height="8" className="shrink-0">
-                  <line
-                    x1="1"
-                    y1="4"
-                    x2="17"
-                    y2="4"
-                    strokeWidth={2.2}
-                    strokeLinecap="round"
-                    strokeDasharray={c.dashed ? '5 4' : undefined}
-                    style={{ stroke: `var(--${c.color})` }}
-                  />
-                </svg>
-                <span className="text-muted">{c.name}</span>
-                <span className="font-semibold">{formatMultiple(line?.last)}</span>
-                <span className="text-faint">CAGR {cagrText(line ?? null)}</span>
-              </span>
-            );
-          })}
-        </section>
-      ) : null}
-
-      <section className="wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 pb-3.5">
-        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2.5">
-          <span className="text-xs text-muted max-sm:hidden">Tahun dasar</span>
-          <Segmented
-            size="sm"
-            scroll
-            label="Tahun dasar"
-            options={BASE_YEARS.map((y) => ({ value: String(y), label: String(y) }))}
-            value={String(base)}
-            onChange={(v) => setBase(Number(v))}
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
-          <Segmented
-            size="sm"
-            label="Agregasi tahunan"
-            options={AGGREGATIONS}
-            value={agg}
-            onChange={setAgg}
-          />
-          <label className="inline-flex min-h-9 cursor-pointer items-center gap-2.5 text-sm">
-            <input
-              type="checkbox"
-              checked={showLm}
-              onChange={(e) => setLm(e.target.checked)}
-              className="m-0 size-[18px] accent-[var(--gold)]"
-            />
-            Garis Antam LM (sejak {LM_FIRST_YEAR})
-          </label>
-        </div>
-      </section>
-
-      <section className="wrap pb-[22px]">
-        <div className={PANEL}>
-          {/* Di HP popover dijangkarkan ke baris judul (bukan ikon) agar tidak meluber ke kanan. */}
-          <div className="relative flex items-start gap-2">
-            <h2 className="m-0 text-xl font-semibold max-sm:text-lg">
-              Kelipatan harga emas dan kurs sejak {base}{' '}
-              <span className="font-normal text-muted">
-                ({agg === 'avg' ? 'rata-rata tahunan' : 'penutupan akhir tahun'})
-              </span>
-            </h2>
-            {!noData ? (
-              <InfoPopover ariaLabel="Keterangan grafik" className="mt-1 max-sm:static">
-                <ul className="m-0 flex list-disc flex-col gap-1 pl-4">
-                  <li>
-                    {agg === 'avg'
-                      ? 'Satu titik = rata-rata setahun, digambar di pertengahan tahun.'
-                      : 'Satu titik = harga terakhir hingga 31 Desember.'}
-                    {partialYear ? ` ${partialYear} baru sampai ${formatDate(until ?? '')}.` : ''}
-                  </li>
-                  {spotPt ? (
+      <section className="wrap pb-6">
+        <Card pad>
+          <CardHead
+            title={
+              <>
+                Kelipatan harga emas dan kurs sejak {base}{' '}
+                <span className="font-normal text-muted">
+                  ({agg === 'avg' ? 'rata-rata tahunan' : 'penutupan akhir tahun'})
+                </span>
+              </>
+            }
+            sub={`Nilai tahun ${base} = ×1. Sumbu Y berskala log: jarak yang sama berarti kenaikan persen yang sama.`}
+            info={
+              noData ? null : (
+                <InfoPopover ariaLabel="Keterangan grafik" className="max-sm:static">
+                  <InfoList>
                     <li>
-                      Garis putus-putus menyambung ke harga spot hari ini ({formatDate(spotPt.date)}
-                      ): XAU/USD {formatNumber(spotPt.usd, 2)} × kurs {formatRupiah(spotPt.fx)} ÷
-                      31,1035 = {formatRupiah(spotPt.idr)}/gram.
+                      {agg === 'avg'
+                        ? 'Satu titik = rata-rata setahun, digambar di pertengahan tahun.'
+                        : 'Satu titik = harga terakhir hingga 31 Desember.'}
+                      {partialYear ? ` ${partialYear} baru sampai ${formatDate(until ?? '')}.` : ''}
                     </li>
-                  ) : null}
-                  <li>
-                    Harga spot dari xaus.com hanya perkiraan: diambil dari kontrak berjangka emas
-                    (COMEX), bukan harga patokan resmi (LBMA).
-                  </li>
-                  <li>
-                    Kelipatan dibandingkan dengan {baseRow ? `nilai ${base}` : 'tahun dasar'} pada
-                    cara hitung yang sama (rata-rata atau akhir tahun), jadi titik spot tidak selalu
-                    searah dengan garis tahunan.
-                  </li>
-                  {showLm ? (
+                    {spotPt ? (
+                      <li>
+                        Garis putus-putus menyambung ke harga spot hari ini (
+                        {formatDate(spotPt.date)}
+                        ): XAU/USD {formatNumber(spotPt.usd, 2)} × kurs {formatRupiah(spotPt.fx)} ÷
+                        31,1035 = {formatRupiah(spotPt.idr)}/gram.
+                      </li>
+                    ) : null}
                     <li>
-                      Antam LM 1 g (harga jual, bukan spot) mulai {LM_FIRST_YEAR},{' '}
-                      {lm && lm.baseYear !== base
-                        ? `dihitung dari tahun pertamanya (${lm.baseYear} = ×1) karena belum ada data pada ${base}, jadi tidak sejajar dengan garis lain`
-                        : `dihitung dari tahun dasar yang sama (${base} = ×1)`}
-                      . Jaraknya ke garis emas Rp/gram mencerminkan premi Antam.
+                      Harga spot dari xaus.com hanya perkiraan: diambil dari kontrak berjangka emas
+                      (COMEX), bukan harga patokan resmi (LBMA).
                     </li>
-                  ) : null}
-                </ul>
-              </InfoPopover>
-            ) : null}
+                    <li>
+                      Kelipatan dibandingkan dengan {baseRow ? `nilai ${base}` : 'tahun dasar'} pada
+                      cara hitung yang sama (rata-rata atau akhir tahun), jadi titik spot tidak
+                      selalu searah dengan garis tahunan.
+                    </li>
+                    {showLm ? (
+                      <li>
+                        Antam LM 1 g (harga jual, bukan spot) mulai {LM_FIRST_YEAR},{' '}
+                        {lm && lm.baseYear !== base
+                          ? `dihitung dari tahun pertamanya (${lm.baseYear} = ×1) karena belum ada data pada ${base}, jadi tidak sejajar dengan garis lain`
+                          : `dihitung dari tahun dasar yang sama (${base} = ×1)`}
+                        . Jaraknya ke garis emas Rp/gram mencerminkan premi Antam.
+                      </li>
+                    ) : null}
+                  </InfoList>
+                </InfoPopover>
+              )
+            }
+          />
+
+          <div className="my-6 flex flex-wrap items-end gap-x-6 gap-y-4">
+            <div className="flex max-w-full min-w-0 flex-col gap-1 max-sm:w-full">
+              <span className="text-xs font-semibold">Tahun dasar</span>
+              <Segmented
+                label="Tahun dasar"
+                options={BASE_YEARS.map((y) => ({ value: String(y), label: String(y) }))}
+                value={String(base)}
+                onChange={(v) => setBase(Number(v))}
+              />
+            </div>
+            <div className="flex max-w-full min-w-0 flex-col gap-1 max-sm:w-full">
+              <span className="text-xs font-semibold">Nilai tiap tahun</span>
+              <Segmented
+                label="Agregasi tahunan"
+                options={AGGREGATIONS}
+                value={agg}
+                onChange={setAgg}
+              />
+            </div>
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={showLm}
+                onChange={(e) => setLm(e.target.checked)}
+                className="checkbox"
+              />
+              Garis Antam LM (sejak {LM_FIRST_YEAR})
+            </label>
           </div>
-          <p className="m-0 mt-1 mb-2.5 text-sm text-muted">
-            Nilai tahun {base} = ×1 · sumbu Y berskala log, jarak yang sama berarti kenaikan persen
-            yang sama
-          </p>
+
+          {noData ? null : (
+            <div
+              role="group"
+              aria-label="Ringkasan kelipatan"
+              className="mb-6 overflow-hidden rounded-control border border-line"
+            >
+              <div className="cells grid-cols-1 sm:grid-cols-3">
+                {CONCEPTS.map((c) => (
+                  <Stat
+                    key={c.id}
+                    marker={<Swatch color={c.color} dashed={c.dashed} />}
+                    label={c.name}
+                    value={formatMultiple(lines[c.id]?.last)}
+                    sub={`${cagrText(lines[c.id] ?? null)} per tahun (CAGR)`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
           {noData ? (
-            <p className="m-0 py-10 text-center text-sm text-muted">
-              Tidak ada data lengkap untuk tahun dasar {base}.
-            </p>
+            <Hint>Tidak ada data lengkap untuk tahun dasar {base}.</Hint>
           ) : (
             <TimeSeriesChart
               series={chart.series}
@@ -327,44 +309,44 @@ export function KelipatanBoard({ annual, until, spot, events, beforeTable }: Kel
             />
           )}
           {!noData && showLm && lmLastDate ? (
-            <SourceStamp source="logammulia" date={lmLastDate} className="mt-3">
+            <SourceStamp source="logammulia" date={lmLastDate} className="mt-4">
               Antam LM 1 g, harga jual
             </SourceStamp>
           ) : null}
-        </div>
+        </Card>
       </section>
 
       {beforeTable}
 
-      <section className="wrap pb-16">
-        <div className="overflow-hidden rounded-card border border-line bg-surface">
-          <div className="px-6 pt-[22px] pb-3.5 max-sm:px-4">
-            <div className="relative flex items-center gap-2">
-              <h2 className="serif m-0 text-[30px]">Angka di balik garis</h2>
-              <InfoPopover ariaLabel="Keterangan tabel" className="max-sm:static">
-                <ul className="m-0 flex list-disc flex-col gap-1 pl-4">
+      <section className="wrap pt-6">
+        <SectionHead
+          title="Angka di balik garis"
+          info={
+            <InfoPopover ariaLabel="Keterangan tabel" className="max-sm:static">
+              <InfoList>
+                <li>
+                  Nilai tiap tahun dihitung dari harga harian bila datanya ada di sedikitnya 80%
+                  hari kerja. Jika kurang, dari rata-rata bulanan; jika tidak ada juga, dari angka
+                  tahunan.
+                </li>
+                {agg === 'end' ? (
                   <li>
-                    Nilai tiap tahun dihitung dari harga harian bila datanya ada di sedikitnya 80%
-                    hari kerja. Jika kurang, dari rata-rata bulanan; jika tidak ada juga, dari angka
-                    tahunan.
+                    Penutupan akhir tahun = harga terakhir sampai 31 Desember. Tahun yang hanya
+                    punya data bulanan memakai rata-rata Desember; tahun yang hanya punya angka
+                    tahunan tidak punya nilai penutupan.
                   </li>
-                  {agg === 'end' ? (
-                    <li>
-                      Penutupan akhir tahun = harga terakhir sampai 31 Desember. Tahun yang hanya
-                      punya data bulanan memakai rata-rata Desember; tahun yang hanya punya angka
-                      tahunan tidak punya nilai penutupan.
-                    </li>
-                  ) : null}
-                  {partialYear ? (
-                    <li>
-                      {partialYear}* = sampai {formatDate(until ?? '')}.
-                    </li>
-                  ) : null}
-                  <li>Baris berwarna = tahun dasar (×1).</li>
-                </ul>
-              </InfoPopover>
-            </div>
-          </div>
+                ) : null}
+                {partialYear ? (
+                  <li>
+                    {partialYear}* = sampai {formatDate(until ?? '')}.
+                  </li>
+                ) : null}
+                <li>Baris berwarna = tahun dasar (×1).</li>
+              </InfoList>
+            </InfoPopover>
+          }
+        />
+        <Card className="overflow-hidden">
           <div
             className="max-h-[560px] overflow-auto"
             tabIndex={0}
@@ -380,7 +362,7 @@ export function KelipatanBoard({ annual, until, spot, events, beforeTable }: Kel
                 role="row"
                 className={cn(
                   COLS,
-                  'sticky top-0 z-10 border-t border-line bg-surface py-[11px] text-2xs font-semibold tracking-[.1em] text-faint uppercase',
+                  'sticky top-0 z-10 border-b border-line bg-surface py-3 text-xs font-semibold text-muted',
                 )}
               >
                 <span role="columnheader">Tahun</span>
@@ -397,58 +379,43 @@ export function KelipatanBoard({ annual, until, spot, events, beforeTable }: Kel
                   role="row"
                   className={cn(
                     COLS,
-                    'border-t border-line py-3 text-sm',
+                    'border-b border-line py-3 text-sm last:border-b-0',
                     r.year === base && 'bg-goldsoft',
                   )}
                 >
-                  <span role="cell" className="num font-semibold">
+                  <span role="cell" className="font-semibold">
                     {r.year}
                     {r.partial ? '*' : ''}
                   </span>
-                  <span role="cell" className="num">
-                    {r.usd === null ? EMPTY : `US$${formatNumber(r.usd, 2)}`}
-                  </span>
+                  <span role="cell">{r.usd === null ? EMPTY : `US$${formatNumber(r.usd, 2)}`}</span>
                   <span role="cell" className="text-xs text-muted">
                     {sourceLabel(r.usdSrc, agg)}
                   </span>
-                  <span role="cell" className="num">
-                    {r.fx === null ? EMPTY : formatRupiah(r.fx)}
-                  </span>
+                  <span role="cell">{r.fx === null ? EMPTY : formatRupiah(r.fx)}</span>
                   <span role="cell" className="text-xs text-muted">
                     {sourceLabel(r.fxSrc, agg)}
                   </span>
-                  <span role="cell" className="num">
-                    {r.idr === null ? EMPTY : formatRupiah(r.idr)}
-                  </span>
-                  <span role="cell" className="num font-semibold text-gold">
+                  <span role="cell">{r.idr === null ? EMPTY : formatRupiah(r.idr)}</span>
+                  <span role="cell" className="font-semibold text-gold-strong">
                     {r.idr === null || !baseRow?.idr ? EMPTY : formatMultiple(r.idr / baseRow.idr)}
                   </span>
                 </div>
               ))}
               {spotPt && baseRow?.idr ? (
-                <div
-                  role="row"
-                  className={cn(COLS, 'border-t border-line bg-surface2 py-3 text-sm')}
-                >
-                  <span role="cell" className="num font-semibold">
+                <div role="row" className={cn(COLS, 'bg-surface2 py-3 text-sm')}>
+                  <span role="cell" className="font-semibold">
                     Spot
                   </span>
-                  <span role="cell" className="num">
-                    US${formatNumber(spotPt.usd, 2)}
-                  </span>
+                  <span role="cell">US${formatNumber(spotPt.usd, 2)}</span>
                   <span role="cell" className="text-xs text-muted">
                     xaus · indikatif, {formatDate(spotPt.date)}
                   </span>
-                  <span role="cell" className="num">
-                    {formatRupiah(spotPt.fx)}
-                  </span>
+                  <span role="cell">{formatRupiah(spotPt.fx)}</span>
                   <span role="cell" className="text-xs text-muted">
                     JISDOR · harian
                   </span>
-                  <span role="cell" className="num">
-                    {formatRupiah(spotPt.idr)}
-                  </span>
-                  <span role="cell" className="num font-semibold text-gold">
+                  <span role="cell">{formatRupiah(spotPt.idr)}</span>
+                  <span role="cell" className="font-semibold text-gold-strong">
                     {formatMultiple(spotPt.idr / baseRow.idr)}
                   </span>
                 </div>
@@ -456,9 +423,9 @@ export function KelipatanBoard({ annual, until, spot, events, beforeTable }: Kel
             </div>
           </div>
           {stampDate ? (
-            <div className="border-t border-line px-6 py-2.5 max-sm:px-4">
+            <div className="card-x border-t border-line py-4">
               <InfoPopover label="Sumber" ariaLabel="Sumber data" side="top">
-                <ul className="m-0 flex list-disc flex-col gap-1 pl-4">
+                <InfoList>
                   <li>
                     Emas dunia: xaus.com (harian sejak 2021), World Bank Pink Sheet (bulanan
                     sebelumnya).
@@ -468,11 +435,11 @@ export function KelipatanBoard({ annual, until, spot, events, beforeTable }: Kel
                     nilai tahunan).
                   </li>
                   <li>Rp/gram = US$/oz × kurs ÷ 31,1035 (1 troy ounce = 31,1035 gram).</li>
-                </ul>
+                </InfoList>
               </InfoPopover>
             </div>
           ) : null}
-        </div>
+        </Card>
       </section>
     </>
   );

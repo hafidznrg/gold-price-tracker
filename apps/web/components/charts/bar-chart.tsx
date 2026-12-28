@@ -12,12 +12,8 @@ export interface BarChartProps {
   decimals?: number;
   /** Nilai penuh skala; default nilai terbesar. */
   max?: number;
-  /** 'horizontal' (default, seperti mockup Spread) atau 'vertical'. */
-  orientation?: 'horizontal' | 'vertical';
   /** Warna default batang (token/warna). Default `ubs`. Item `highlight` tetap berwarna ini, batang lain memudar (D-52). */
   color?: string;
-  /** Tinggi area batang untuk orientasi vertikal (px). Default 180. */
-  height?: number;
   ariaLabel?: string;
   className?: string;
 }
@@ -31,9 +27,7 @@ export function BarChart({
   valueFormat = 'percent',
   decimals = 1,
   max,
-  orientation = 'horizontal',
   color = 'ubs',
-  height = 180,
   ariaLabel,
   className,
 }: BarChartProps) {
@@ -47,57 +41,24 @@ export function BarChart({
   const hasHighlight = items.some((it) => it.highlight);
   const fade = (it: BarItem) => (hasHighlight && !it.highlight ? 0.45 : 1);
 
-  if (orientation === 'vertical') {
-    return (
-      <ul
-        aria-label={ariaLabel}
-        className={cn('m-0 flex list-none items-end gap-2 p-0 text-xs', className)}
-      >
-        {rows.map((r) => (
-          <li key={r.item.label} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-            <span className="font-semibold tabular-nums">{pct(r.item.value)}</span>
-            <div
-              className="flex w-full max-w-9 items-end overflow-hidden rounded-[5px] bg-surface2"
-              style={{ height }}
-            >
-              <div
-                className="w-full rounded-[5px]"
-                style={{
-                  height: `${r.ratio * 100}%`,
-                  background: fill(r.item),
-                  opacity: fade(r.item),
-                }}
-              />
-            </div>
-            <span className="truncate text-muted">{r.item.label}</span>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
   return (
-    <ul
-      aria-label={ariaLabel}
-      className={cn('m-0 flex list-none flex-col gap-[7px] p-0', className)}
-    >
+    <ul aria-label={ariaLabel} className={cn('m-0 flex list-none flex-col gap-2 p-0', className)}>
       {rows.map((r) => (
         <li
           key={r.item.label}
-          className="grid items-center gap-3 text-sm"
-          style={{ gridTemplateColumns: '62px minmax(0,1fr) 64px' }}
+          className="grid grid-cols-[64px_minmax(0,1fr)_64px] items-center gap-3 text-sm"
         >
           <span
             className={cn(
               'truncate text-right',
-              r.item.highlight ? 'font-bold text-text' : 'text-muted',
+              r.item.highlight ? 'font-semibold text-text' : 'text-muted',
             )}
           >
             {r.item.label}
           </span>
-          <div className="h-4 overflow-hidden rounded-[5px] bg-surface2">
+          <div className="h-4 overflow-hidden rounded-mark bg-surface2">
             <div
-              className="h-full rounded-[5px]"
+              className="h-full rounded-mark"
               style={{
                 width: `${r.ratio * 100}%`,
                 background: fill(r.item),
@@ -107,9 +68,8 @@ export function BarChart({
           </div>
           <span
             className={cn(
-              'tabular-nums',
-              r.item.highlight ? 'font-bold' : 'font-semibold',
-              r.item.value === null && 'font-normal text-faint',
+              r.item.highlight ? 'font-semibold' : 'text-muted',
+              r.item.value === null && 'font-normal text-muted',
             )}
           >
             {pct(r.item.value)}

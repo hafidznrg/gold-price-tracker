@@ -33,7 +33,7 @@ export function BandingkanRedirect({
   }, [presets, router]);
 
   return (
-    <p className="wrap py-10 text-sm text-muted">
+    <p className="wrap py-12 text-sm text-muted">
       Halaman Bandingkan kini ada di <a href={fallbackHref}>Riwayat harga</a>. Mengalihkan…
     </p>
   );

@@ -251,7 +251,7 @@ export function buildGapMarkArea(
                   verticalAlign: 'top',
                   offset: [leftSide ? -10 : 10, 0],
                   color: tokens.gold,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontFamily: tokens.fontFamily,
                   backgroundColor: tokens.surface,
                   borderColor: tokens.goldline,
@@ -298,6 +298,29 @@ export function eventPlacements(
   });
 }
 
+/**
+ * Grafik sempit: buang peristiwa yang berjarak < 1/5 lebar grafik dari peristiwa sesudahnya, supaya
+ * label vertikal tidak bertumpuk. Yang terbaru didahulukan.
+ */
+export function thinEvents(
+  events: readonly ChartEvent[],
+  extent: [number, number] | null,
+): ChartEvent[] {
+  if (!extent) return [...events];
+  const minGap = (extent[1] - extent[0]) / 5;
+  let next = Infinity;
+  return [...events]
+    .filter((e) => isoToTime(e.date) >= extent[0] && isoToTime(e.date) <= extent[1])
+    .sort((a, b) => isoToTime(b.date) - isoToTime(a.date))
+    .filter((e) => {
+      const t = isoToTime(e.date);
+      if (next - t < minGap) return false;
+      next = t;
+      return true;
+    })
+    .reverse();
+}
+
 /** markLine: garis peristiwa vertikal putus-putus + garis acuan horizontal tipis. */
 export function buildEventMarkLine(
   events: readonly ChartEvent[],
@@ -317,7 +340,7 @@ export function buildEventMarkLine(
       rotate: 90,
       distance: 6,
       color: tokens.muted,
-      fontSize: 11,
+      fontSize: 12,
       fontFamily: tokens.fontFamily,
     },
   }));
@@ -426,7 +449,7 @@ export function buildTimeSeriesOption(input: BuildInput): {
   // Navigator (slider) disembunyikan di grafik sempit/HP (D-54); rentang lewat chip, zoom tetap
   // lewat cubit/geser di dalam grafik.
   const showSlider = showZoom && !compact;
-  const yw = input.yAxisWidth ?? (compact ? 58 : 72);
+  const yw = input.yAxisWidth ?? (compact ? 64 : 72);
   const grid: GridComponentOption = {
     left: yw,
     right: input.gridRight ?? (compact ? 10 : 14),
@@ -437,7 +460,12 @@ export function buildTimeSeriesOption(input: BuildInput): {
 
   const totalPoints = resolved.reduce((n, s) => n + s.data.length, 0);
   const markArea = buildGapMarkArea(gaps, extent, t, input.hatch, input.gapStyle);
-  const markLine = buildEventMarkLine(input.events ?? [], input.baseline, extent, t);
+  const markLine = buildEventMarkLine(
+    compact ? thinEvents(input.events ?? [], extent) : (input.events ?? []),
+    input.baseline,
+    extent,
+    t,
+  );
 
   const lines: LineSeriesOption[] = resolved.map((s, i) => {
     const width = s.width ?? (s.dashed ? 1.8 : 2.2);
@@ -481,11 +509,13 @@ export function buildTimeSeriesOption(input: BuildInput): {
         show: true,
         formatter: s.endLabel,
         color: s.rgb,
-        fontWeight: 700,
-        fontSize: 13,
+        fontWeight: 600,
+        fontSize: 14,
         fontFamily: t.fontFamily,
         distance: 8,
       };
+      // Label ujung yang berdekatan digeser vertikal, tidak saling menimpa.
+      line.labelLayout = { moveOverlap: 'shiftY' };
     }
     if (i === 0 && markArea) line.markArea = markArea;
     if (i === 0 && markLine) line.markLine = markLine;
@@ -500,7 +530,7 @@ export function buildTimeSeriesOption(input: BuildInput): {
           position: 'bottom',
           distance: 8,
           color: s.rgb,
-          fontSize: 11.5,
+          fontSize: 12,
           fontFamily: t.fontFamily,
           formatter: (p: { value?: unknown }) =>
             fmt.tooltip(typeof p.value === 'number' ? p.value : null),
@@ -648,7 +678,7 @@ export function buildTimeSeriesOption(input: BuildInput): {
       moveHandleSize: 0,
       brushSelect: false,
       showDetail: !compact,
-      textStyle: { color: t.faint, fontSize: 11, fontFamily: t.fontFamily },
+      textStyle: { color: t.faint, fontSize: 12, fontFamily: t.fontFamily },
       labelFormatter: (v: number) => formatDateShort(v),
     });
 

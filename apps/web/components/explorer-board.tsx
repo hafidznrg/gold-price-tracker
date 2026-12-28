@@ -2,15 +2,16 @@
 
 import type { PriceSource } from '@gold/schema';
 import { debounce, parseAsString, useQueryStates } from 'nuqs';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { TimeSeriesChart, type TimeSeries } from '@/components/charts/time-series-chart';
 import { AdvancedDialog, type ListedSeries } from '@/components/explorer-advanced';
-import { AGG_NOUN, Hint, seriesLabel, uniq, VALUE_FORMAT } from '@/components/explorer-parts';
+import { AGG_NOUN, seriesLabel, uniq, VALUE_FORMAT } from '@/components/explorer-parts';
 import { ExplorerSummary } from '@/components/explorer-summary';
 import { ExplorerToolbar } from '@/components/explorer-toolbar';
-import { InfoPopover } from '@/components/info-popover';
-import { RangeControl, type RangeValue } from '@/components/range-control';
+import { InfoList, InfoPopover } from '@/components/info-popover';
+import { RangePresets, type RangeValue } from '@/components/range-control';
 import { SourceStamp } from '@/components/source-stamp';
+import { Card, CardHead, Hint } from '@/components/ui/card';
 import { useChartHeight } from '@/components/use-chart-height';
 import { useSeriesFiles } from '@/components/use-series-files';
 import type { ColorToken, SeriesPoint } from '@/lib/data';
@@ -86,8 +87,6 @@ export interface ExplorerBoardProps {
   /** Kalender terbit sumber, agar akhir pekan/libur tidak dianggap celah. */
   calendar: DataCalendar;
 }
-
-const PANEL_SM = 'min-w-0 rounded-card border border-line bg-surface p-4';
 
 /** Seri satu garis: pilihan + opsi katalog (+ definisi brand di mode dasar). */
 interface Line extends ListedSeries {
@@ -402,15 +401,8 @@ export function ExplorerBoard({ options, weights, asOf, stamps, calendar }: Expl
 
   // --- Pop-up Lanjutan ------------------------------------------------------
   const [advOpen, setAdvOpen] = useState(false);
-  const advTrigger = useRef<HTMLElement | null>(null);
-  const openAdvanced = useCallback(() => {
-    advTrigger.current = document.activeElement as HTMLElement | null;
-    setAdvOpen(true);
-  }, []);
-  const closeAdvanced = useCallback(() => {
-    setAdvOpen(false);
-    advTrigger.current?.focus();
-  }, []);
+  const openAdvanced = useCallback(() => setAdvOpen(true), []);
+  const closeAdvanced = useCallback(() => setAdvOpen(false), []);
 
   const stampSources = uniq([...active, ...spreadSrc].map((a) => a.opt.source));
   const hasLate = stats.some((x) => x.s?.startsLate);
@@ -429,7 +421,7 @@ export function ExplorerBoard({ options, weights, asOf, stamps, calendar }: Expl
   const priceChart = (height: number, caption: boolean) => (
     <div className="min-w-0">
       {caption ? (
-        <p className="m-0 mb-1 text-sm font-semibold">
+        <p className="m-0 mb-2 text-sm font-semibold">
           {manual ? manualCaption(view.mode) : priceChartCaption(show, view.mode)}
         </p>
       ) : null}
@@ -449,7 +441,7 @@ export function ExplorerBoard({ options, weights, asOf, stamps, calendar }: Expl
   const spreadChart = (height: number, caption: boolean) => (
     <div className="min-w-0">
       {caption ? (
-        <p className="m-0 mb-1 text-sm font-semibold">Spread (jual − buyback) ÷ jual</p>
+        <p className="m-0 mb-2 text-sm font-semibold">Spread (jual − buyback) ÷ jual</p>
       ) : null}
       <TimeSeriesChart
         series={spreadSeries}
@@ -539,8 +531,8 @@ export function ExplorerBoard({ options, weights, asOf, stamps, calendar }: Expl
   );
 
   return (
-    <section className="wrap flex flex-col gap-5 pb-16">
-      <div className={PANEL_SM}>
+    <section className="wrap flex flex-col gap-6">
+      <Card pad>
         <ExplorerToolbar
           options={options}
           weights={weights}
@@ -558,79 +550,65 @@ export function ExplorerBoard({ options, weights, asOf, stamps, calendar }: Expl
         />
 
         {/* Kepala grafik (D-73): judul ringkas + periode di kiri, rentang di kanan (HP: di bawahnya). */}
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-          <div className="min-w-0">
-            <h2 className="m-0 text-lg leading-snug font-semibold">{title}</h2>
-            {/* Di HP popover dijangkarkan ke baris periode (bukan ikon) agar tidak meluber ke kanan. */}
-            <div className="relative flex min-w-0 items-center gap-1.5">
-              <p className="num m-0 text-sm text-muted">
-                {formatPeriod(eff.from, eff.to)}
-                {view.agg !== 'd' ? ` · penutupan ${AGG_NOUN[view.agg]}` : ''}
-              </p>
-              <InfoPopover ariaLabel="Keterangan grafik" className="max-sm:static">
-                <ul className="m-0 flex list-disc flex-col gap-1 pl-4">
+        <CardHead
+          className="mb-4"
+          title={title}
+          sub={`${formatPeriod(eff.from, eff.to)}${
+            view.agg !== 'd' ? ` · penutupan ${AGG_NOUN[view.agg]}` : ''
+          }`}
+          info={
+            <InfoPopover ariaLabel="Keterangan grafik" className="max-sm:static">
+              <InfoList>
+                <li>
+                  Ctrl (⌘ di Mac) + gulir atau cubit untuk memperbesar, seret untuk menggeser.
+                </li>
+                {view.ffill ? (
                   <li>
-                    Ctrl (⌘ di Mac) + gulir atau cubit untuk memperbesar, seret untuk menggeser.
+                    Hari yang seharusnya ada harga tapi datanya kosong diisi harga terakhir
+                    sebelumnya (tertulis &ldquo;isi dari …&rdquo; di tooltip). Matikan Isi hari
+                    tanpa data di Lanjutan untuk melihat hari yang kosong.
                   </li>
-                  {view.ffill ? (
-                    <li>
-                      Hari yang seharusnya ada harga tapi datanya kosong diisi harga terakhir
-                      sebelumnya (tertulis &ldquo;isi dari …&rdquo; di tooltip). Matikan Isi hari
-                      tanpa data di Lanjutan untuk melihat hari yang kosong.
-                    </li>
-                  ) : (
-                    <li>
-                      Area berarsir: hari yang seharusnya ada harga tapi datanya kosong. Garis
-                      terputus di sana.
-                    </li>
-                  )}
+                ) : (
                   <li>
-                    Akhir pekan dan hari libur saat sumber tidak terbit tidak dianggap kosong.
+                    Area berarsir: hari yang seharusnya ada harga tapi datanya kosong. Garis
+                    terputus di sana.
                   </li>
-                  <li>Emas fisik: harga per keping. Tabungan Emas: harga per gram.</li>
-                  {!manual && showsSpread(show) ? (
-                    <li>
-                      Spread = (harga jual − buyback) ÷ harga jual, dari sumber yang sama pada
-                      tanggal yang sama. Buyback Logam Mulia selain 1 g dihitung dari buyback 1 g ×
-                      berat.
-                    </li>
-                  ) : null}
-                  {hasLate ? (
-                    <li>
-                      Garis yang lebih pendek berarti datanya baru tersedia sejak titik awalnya.
-                    </li>
-                  ) : null}
-                  {view.mode === 'gram' ? <li>Per gram: harga keping dibagi beratnya.</li> : null}
-                  {view.mode === 'index' || view.mode === 'pct' ? (
-                    <li>
-                      Indeks dan % ubah diukur dari titik pertama yang terlihat. Mengganti rentang
-                      ikut mengganti titik awalnya.
-                    </li>
-                  ) : null}
-                  {view.agg !== 'd' ? (
-                    <li>
-                      Satu titik = harga hari terakhir yang ada datanya di tiap{' '}
-                      {view.agg === 'w' ? 'minggu' : 'bulan'}.
-                    </li>
-                  ) : null}
-                  {bandOn ? (
-                    <li>Pita: rentang harga terendah sampai tertinggi di tiap periode.</li>
-                  ) : null}
-                </ul>
-              </InfoPopover>
-            </div>
-          </div>
-          <RangeControl
-            parts="presets"
-            fill
-            size="sm"
-            value={range}
-            onChange={(r) => setRange(r)}
-            lastDate={lastDate}
-            minDate={minDate ?? undefined}
-            className="max-sm:w-full"
-          />
-        </div>
+                )}
+                <li>Akhir pekan dan hari libur saat sumber tidak terbit tidak dianggap kosong.</li>
+                <li>Emas fisik: harga per keping. Tabungan Emas: harga per gram.</li>
+                {!manual && showsSpread(show) ? (
+                  <li>
+                    Spread = (harga jual − buyback) ÷ harga jual, dari sumber yang sama pada tanggal
+                    yang sama. Buyback Logam Mulia selain 1 g dihitung dari buyback 1 g × berat.
+                  </li>
+                ) : null}
+                {hasLate ? (
+                  <li>
+                    Garis yang lebih pendek berarti datanya baru tersedia sejak titik awalnya.
+                  </li>
+                ) : null}
+                {view.mode === 'gram' ? <li>Per gram: harga keping dibagi beratnya.</li> : null}
+                {view.mode === 'index' || view.mode === 'pct' ? (
+                  <li>
+                    Indeks dan % ubah diukur dari titik pertama yang terlihat. Mengganti rentang
+                    ikut mengganti titik awalnya.
+                  </li>
+                ) : null}
+                {view.agg !== 'd' ? (
+                  <li>
+                    Satu titik = harga hari terakhir yang ada datanya di tiap{' '}
+                    {view.agg === 'w' ? 'minggu' : 'bulan'}.
+                  </li>
+                ) : null}
+                {bandOn ? (
+                  <li>Pita: rentang harga terendah sampai tertinggi di tiap periode.</li>
+                ) : null}
+              </InfoList>
+            </InfoPopover>
+          }
+        >
+          <RangePresets value={range} onChange={(r) => setRange(r)} />
+        </CardHead>
 
         {error ? (
           <Hint>Data gagal dimuat. Muat ulang halaman.</Hint>
@@ -639,7 +617,7 @@ export function ExplorerBoard({ options, weights, asOf, stamps, calendar }: Expl
         ) : loading || !built ? (
           <Hint>Memuat data…</Hint>
         ) : both ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-6">
             {priceChart(priceH2, true)}
             {spreadChart(spreadH2, true)}
           </div>
@@ -648,7 +626,7 @@ export function ExplorerBoard({ options, weights, asOf, stamps, calendar }: Expl
         ) : (
           priceChart(chartH, false)
         )}
-      </div>
+      </Card>
 
       {hasLines && !error ? (
         <ExplorerSummary
@@ -662,21 +640,22 @@ export function ExplorerBoard({ options, weights, asOf, stamps, calendar }: Expl
         />
       ) : null}
 
-      <AdvancedDialog
-        open={advOpen}
-        onClose={closeAdvanced}
-        view={view}
-        onView={setView}
-        range={range}
-        onRange={(r) => setRange(r)}
-        lastDate={lastDate}
-        minDate={minDate ?? undefined}
-        options={options}
-        listed={listed}
-        manual={manual}
-        onPicks={setPicks}
-        onBack={backToBasic}
-      />
+      {advOpen ? (
+        <AdvancedDialog
+          onClose={closeAdvanced}
+          view={view}
+          onView={setView}
+          range={range}
+          onRange={(r) => setRange(r)}
+          lastDate={lastDate}
+          minDate={minDate ?? undefined}
+          options={options}
+          listed={listed}
+          manual={manual}
+          onPicks={setPicks}
+          onBack={backToBasic}
+        />
+      ) : null}
     </section>
   );
 }

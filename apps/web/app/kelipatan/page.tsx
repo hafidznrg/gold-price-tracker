@@ -26,7 +26,6 @@ export default function KelipatanPage() {
             // Tinggi dipesan (≈ papan Kelipatan) agar footer tidak melompat saat papan menggantikan fallback.
             <div className="min-h-[2600px] sm:min-h-[2300px]">
               <PageIntro
-                eyebrow="Kelipatan · skala log"
                 title="Berapa kali lipat harga emas naik"
                 lead="Memuat grafik kelipatan…"
               />
@@ -39,7 +38,7 @@ export default function KelipatanPage() {
             spot={latest.spot}
             events={events}
             // Premi tepat di bawah grafik, sebelum tabel tahunan panjang (evaluasi journey 21 Nov).
-            beforeTable={<PremiumSection className="pb-[22px]" />}
+            beforeTable={<PremiumSection />}
           />
         </Suspense>
       </NuqsAdapter>

@@ -1,7 +1,10 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { LiveDot } from '@/components/live-dot';
+import { Button } from '@/components/ui/button';
+import { useDismiss } from '@/components/use-dismiss';
 import { useViewportClamp } from '@/components/use-viewport-clamp';
 import { jakartaDateOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -36,8 +39,10 @@ export function Freshness({
   const [now, setNow] = useState(() => new Date(builtAt));
   useEffect(() => setNow(new Date()), []);
   const panelId = useId();
-  const panelRef = useRef<HTMLUListElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   useViewportClamp(panelRef, open);
+  useDismiss(boxRef, open, () => setOpen(false));
 
   const today = Date.parse(`${jakartaDateOf(now)}T00:00:00Z`);
   const isFresh = (date: string | null) =>
@@ -50,69 +55,65 @@ export function Freshness({
   const todayCount = items.filter((i) => isToday(i.date)).length;
 
   return (
-    <div className="relative">
-      <button
-        type="button"
+    <div ref={boxRef} className="relative">
+      <Button
+        variant="outline"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 self-start rounded-full border border-line bg-surface px-4 text-left text-sm text-text max-sm:min-h-10 max-sm:gap-2 max-sm:px-3 max-sm:text-xs"
+        className="font-normal"
       >
         <LiveDot live={freshCount === items.length} />
         <span>
-          <b className="font-semibold">Diperbarui {latestLabel}</b>{' '}
+          <b className="font-semibold">Diperbarui {latestLabel}</b>
           <span className="text-muted max-sm:hidden">
+            {' '}
             · {todayCount} dari {items.length} sumber hari ini
           </span>
           <span className="text-muted sm:hidden">
-            · {todayCount}/{items.length} hari ini
+            {' '}
+            · {todayCount}/{items.length}
           </span>
         </span>
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
+        <ChevronDown
           aria-hidden="true"
-          className={cn(
-            'flex-none fill-none stroke-current stroke-[2.2] transition-transform',
-            open && 'rotate-180',
-          )}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </button>
+          className={cn('transition-transform', open && 'rotate-180')}
+        />
+      </Button>
       {open ? (
-        <ul
+        <div
           ref={panelRef}
           id={panelId}
-          aria-label="Pembaruan tiap sumber"
-          className="absolute top-full z-10 m-0 mt-2 grid left-0 w-[min(760px,calc(100vw-32px))] list-none grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-px overflow-hidden rounded-[14px] border border-line bg-line p-0 shadow-lg sm:w-[min(760px,calc(100vw-48px))]"
+          className="absolute top-full left-0 z-10 mt-2 w-[min(760px,calc(100vw-32px))] overflow-hidden rounded-control border border-line bg-surface shadow-pop sm:w-[min(760px,calc(100vw-64px))]"
         >
-          {items.map((i) => (
-            <li key={i.id} className="flex flex-col gap-1 bg-surface px-3.5 py-3">
-              <span className="flex items-center gap-2 text-sm font-semibold">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'size-[7px] rounded-full',
-                    isToday(i.date) ? 'bg-up' : isFresh(i.date) ? 'bg-gold' : 'bg-faint',
-                  )}
-                />
-                {i.name}
-              </span>
-              <span className="text-xs text-muted">{i.when}</span>
-              <span className="sr-only">
-                {isToday(i.date)
-                  ? 'data hari ini'
-                  : isFresh(i.date)
-                    ? 'data 1–2 hari lalu'
-                    : 'data lama'}
-              </span>
-            </li>
-          ))}
-        </ul>
+          <ul
+            aria-label="Pembaruan tiap sumber"
+            className="cells m-0 list-none grid-cols-2 p-0 sm:grid-cols-3"
+          >
+            {items.map((i) => (
+              <li key={i.id} className="flex flex-col gap-1 px-4 py-3">
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'size-2 flex-none rounded-full',
+                      isToday(i.date) ? 'bg-up' : isFresh(i.date) ? 'bg-gold' : 'bg-faint',
+                    )}
+                  />
+                  {i.name}
+                </span>
+                <span className="text-xs text-muted">{i.when}</span>
+                <span className="sr-only">
+                  {isToday(i.date)
+                    ? 'data hari ini'
+                    : isFresh(i.date)
+                      ? 'data 1–2 hari lalu'
+                      : 'data lama'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </div>
   );

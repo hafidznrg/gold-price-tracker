@@ -1,3 +1,6 @@
+import { ChevronDown } from 'lucide-react';
+import { Card, SectionHead } from '@/components/ui/card';
+
 const TERMS = [
   {
     title: 'Harga jual',
@@ -39,36 +42,36 @@ const FAQ = [
 /** Edukasi singkat + FAQ di bawah tabel beranda (teks dari mockup Main-v2). */
 export function HomeEducation() {
   return (
-    <section className="wrap flex flex-wrap gap-6 pt-6 pb-16">
-      <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-3.5">
-        <h2 className="serif m-0 text-[32px] max-sm:text-[26px]">Cara membaca angka ini</h2>
-        <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-          {TERMS.map((t) => (
-            <div key={t.title} className="rounded-[14px] border border-line bg-surface p-4">
-              <h3 className="m-0 text-sm font-semibold">{t.title}</h3>
-              <p className="m-0 mt-1.5 text-sm leading-[1.55] text-muted">{t.body}</p>
-            </div>
-          ))}
-        </div>
+    <section className="wrap grid gap-x-6 gap-y-12 pt-12 lg:grid-cols-2">
+      <div className="min-w-0">
+        <SectionHead title="Cara membaca angka ini" />
+        <Card className="overflow-hidden">
+          <dl className="cells m-0 grid-cols-1 sm:grid-cols-2">
+            {TERMS.map((t) => (
+              <div key={t.title} className="card-x card-y">
+                <dt className="text-sm font-semibold">{t.title}</dt>
+                <dd className="m-0 mt-1 text-sm text-muted">{t.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
       </div>
-      <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-3.5">
-        <h2 className="serif m-0 text-[32px] max-sm:text-[26px]">Pertanyaan umum</h2>
-        <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
+      <div className="min-w-0">
+        <SectionHead title="Pertanyaan umum" />
+        <Card className="overflow-hidden">
           {FAQ.map((f) => (
-            <details key={f.q} className="group border-b border-line px-4 last:border-b-0">
-              <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            <details key={f.q} className="group border-b border-line last:border-b-0">
+              <summary className="card-x flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-semibold hover:bg-surface2 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span
+                <ChevronDown
                   aria-hidden="true"
-                  className="text-lg text-faint transition-transform group-open:rotate-45"
-                >
-                  +
-                </span>
+                  className="text-muted transition-transform group-open:rotate-180"
+                />
               </summary>
-              <p className="m-0 mb-3.5 text-sm leading-[1.6] text-muted">{f.a}</p>
+              <p className="card-x m-0 pb-4 text-sm text-muted">{f.a}</p>
             </details>
           ))}
-        </div>
+        </Card>
       </div>
     </section>
   );

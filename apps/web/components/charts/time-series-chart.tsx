@@ -517,12 +517,12 @@ export function TimeSeriesChart({
             wheelHint ? 'opacity-100' : 'opacity-0',
           )}
         >
-          <span className="rounded-field bg-btn px-3 py-1.5 text-xs font-semibold text-btntext">
+          <span className="rounded-inner bg-btn px-3 py-2 text-xs font-semibold text-btntext">
             Tekan Ctrl (⌘ di Mac) + gulir untuk memperbesar
           </span>
         </div>
         {!hasData && (
-          <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-faint">
+          <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-muted">
             {emptyText}
           </div>
         )}

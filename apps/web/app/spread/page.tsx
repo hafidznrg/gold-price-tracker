@@ -23,7 +23,6 @@ export default function SpreadPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Spread"
         title={
           <>
             Jarak antara harga beli <em>dan jual kembali</em>

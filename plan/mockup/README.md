@@ -33,26 +33,28 @@ Mockup interaktif seluruh halaman web. Dipakai sebagai **acuan tampilan dan stru
 
 Belum dimockup: halaman **Kualitas data** (`/kualitas`, FR-36, Fase 5) dan tata letak ponsel terpisah. Semua halaman dibuat fluid (tumpuk di bawah ±640 px, tabel lebar bergulir horizontal) dan harus lolos NFR-09 di 360 px.
 
-## Token desain (design system Momen Emas, D-50–D-62)
+## Token desain (design system Momen Emas, D-50–D-62, diperbarui D-83)
+
+> File `.dc.html` masih memakai ukuran sebelum D-83. Bila berbeda, bagian ini dan `apps/web/app/globals.css` yang berlaku.
 
 Sumber acuan: artifact design system <https://claude.ai/artifact/DRfn5KsJiX5HK2Ts99b5Ww>; nilai persisnya sama dengan `apps/web/app/globals.css`. Nama produk **Momen Emas**, tagline "Temukan momen terbaik membeli emas".
 
 **Tema:** Terang (bawaan, `.t-light`) dan Navy (`.t-dark`), tombol tema di header (HP: di menu "Lainnya"). Kelas tema dipasang di akar lewat `{{themeClass}}`; `renderVals()` memakai tema terang bila belum dipilih.
 
-**Tipografi:** Instrument Serif 400 untuk judul dan angka besar, Inter 400/500/600/700 untuk UI. Angka selalu `font-variant-numeric: tabular-nums`. Hanya skala ini yang dipakai:
+**Tipografi (D-83):** Instrument Serif 400 hanya untuk judul di atas latar halaman, logo, dan tagline. Semua angka dan semua teks di dalam kartu memakai Inter 400/600 dengan `tabular-nums`. Hanya delapan ukuran ini:
 
-| Peran | Ukuran |
-| --- | --- |
-| Judul halaman (serif) | 46/1,05 (HP 38) |
-| Judul besar (serif) | 38 |
-| Judul seksi (serif) | 32/1,15 (HP 26) |
-| Angka besar (serif) | 60 (HP 44) |
-| Tagline (serif miring) | 22 |
-| Inter | 20/600 · 18/600 · 16 · 14 · 12 |
-| Eyebrow | 12/600 kapital, `letter-spacing .16em` |
-| Label kecil 2xs | 11/600 kapital, `letter-spacing .12em` |
+| Kelas | Ukuran/tinggi baris | Pemakaian |
+| --- | --- | --- |
+| `text-xs` | 12/16 | Meta, label, sumbu grafik (terkecil) |
+| `text-sm` | 14/20 | Bawaan antarmuka: tabel, tombol, keterangan |
+| `text-base` | 16/24 | Isi, judul kartu kecil |
+| `text-lg` | 20/28 | Judul kartu, angka statistik |
+| `text-xl` | 24/28 | Judul seksi di HP |
+| `text-2xl` | 32/36 | Harga di kartu, judul seksi, judul halaman di HP |
+| `text-3xl` | 40/44 | Judul halaman, angka utama di HP |
+| `text-4xl` | 48/52 | Satu angka utama per halaman |
 
-Miring hanya untuk "Emas" di wordmark dan tagline; aksen emas di judul memakai warna, bukan miring. Pengecualian yang menyalin aplikasi: angka harga di kartu/KPI 30 px (`price-card.tsx`).
+Miring hanya untuk "Emas" di wordmark dan tagline; aksen emas di judul cukup warna.
 
 **Warna** (CSS variable):
 
@@ -61,7 +63,8 @@ Miring hanya untuk "Emas" di wordmark dan tagline; aksen emas di judul memakai w
 | `--bg` | `#0F1A2B` | `#F7F5F0` | Latar halaman |
 | `--surface` / `--surface2` | `#16233A` / `#1D2C46` | `#FFFFFF` / `#F0EFEA` | Kartu, footer / isian, sel tooltip, kotak catatan |
 | `--hero` | `#14223A` | `#EFECE4` | Latar hero beranda |
-| `--line` / `--grid` | `#2B3B57` / `#213049` | `#E1DFD8` / `#ECEAE4` | Garis tepi / gridline horizontal grafik (1 px) |
+| `--line` / `--grid` | `#2B3B57` / `#213049` | `#E1DFD8` / `#ECEAE4` | Garis kartu dan pemisah / gridline horizontal grafik (1 px) |
+| `--edge` | `#6B7B96` | `#87847B` | Tepi semua yang bisa ditekan atau diketik (≥ 3:1) |
 | `--text` / `--muted` / `--faint` | `#EDEAE3` / `#ABB0B8` / `#8E96A3` | `#15171C` / `#55575E` / `#686A71` | Teks, label sumbu 12 px `--faint` (lolos kontras AA) |
 | `--gold` | `#DDB563` | `#8A6618` | Aksen, wordmark "Emas", tautan |
 | `--gold-strong` | `#DDB563` | `#7D5C14` | Teks emas di atas `--goldsoft` atau `--hero` (menu/chip/segmen aktif, tanggal dan tagline beranda, label nilai terbaik) |
@@ -73,13 +76,14 @@ Miring hanya untuk "Emas" di wordmark dan tagline; aksen emas di judul memakai w
 | `--g24` | `#D8603C` | `#9C3220` | Seri Galeri24 |
 | `--tab` | `#5FD0B8` | `#0F7F6C` | Tabungan Emas |
 | `--spot` | `#EDEAE3` | `#15171C` | Seri non-brand (XAU/USD, Rp/gram spot, kurs, premi, garis Kelipatan) |
-| `--navy` | `#0F1A2B` | `#0F1A2B` | Navy tetap, untuk elemen merek |
 | `--logo-bar-top` / `--logo-bar-base` | `#F1D18A` / `#D6AA52` | `#A67C1E` / `#A67C1E` | Batang logo (gradasi di Navy, rata di Terang) |
 | `--logo-arrow-start` / `--logo-arrow-end` | `#B4842E` / `#F0CF7E` | `#7A5A14` / `#7A5A14` | Panah logo |
-| `--btn` / `--btntext` | `#EDEAE3` / `#0F1A2B` | `#15171C` / `#FFFFFF` | Tombol/segmen terpilih |
+| `--btn` / `--btntext` | `#EDEAE3` / `#0F1A2B` | `#15171C` / `#FFFFFF` | Tombol aksi utama saja, bukan "terpilih" |
 | `--lotus` | `#C59BF0` | `#7A4BB5` | Lotus Archi (Fase 6). **Belum di design system** (hanya ada di mockup); kontras terhadap `--surface` 6,98:1 (Navy) / 6,00:1 (Terang), terhadap `--bg` 7,75:1 / 5,51:1 |
 
-**Bentuk:** radius kartu 22 px, kartu kecil 18 px, kontrol 12 px, isian 10 px, pil 999 px. Lebar konten maks. 1240 px, padding samping 32 px (18 px di HP). Target sentuh ≥ 44 px (menu bawah dan tombol HP). Fokus: outline 2 px `--gold`, offset 2 px.
+**Bentuk (D-83):** radius kartu 16 px, kontrol 12 px, isi kontrol 8 px, tanda 4 px, chip bulat penuh. Spasi hanya 2 · 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px. Padding kartu 24 px (16 px di HP). Lebar konten maks. 1240 px, padding samping 32 px (16 px di HP). Kontrol 44 px (chip 40 px). Satu bayangan (`shadow-pop`) hanya untuk yang melayang. Fokus: outline 2 px `--gold`, offset 2 px.
+
+**Arti bentuk (D-83):** garis tepi `--edge` = bisa ditekan/diketik; isian `--surface2` = informasi; hitam = lakukan; emas = terpilih atau nilai terbaik.
 
 ## Kerangka halaman (header, menu bawah, footer)
 

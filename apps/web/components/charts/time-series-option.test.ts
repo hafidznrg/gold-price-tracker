@@ -6,6 +6,7 @@ import {
   BAND_LOWER_ID,
   buildGapMarkArea,
   buildTimeSeriesOption,
+  thinEvents,
   dataExtent,
   percentToTime,
   toSeriesData,
@@ -266,6 +267,17 @@ describe('buildTimeSeriesOption', () => {
     });
     expect((option.dataZoom as { type: string }[]).map((d) => d.type)).toEqual(['inside']);
   });
+  it('compact menjarangkan peristiwa yang berdekatan, yang terbaru dipertahankan', () => {
+    const at = (date: string) => ({ date, label: date });
+    const extent: [number, number] = [Date.UTC(2000, 0, 1), Date.UTC(2020, 0, 1)];
+    const events = ['1999-01-01', '2005-01-01', '2012-01-01', '2013-01-01', '2019-01-01'].map(at);
+    expect(thinEvents(events, extent).map((e) => e.date)).toEqual([
+      '2005-01-01',
+      '2013-01-01',
+      '2019-01-01',
+    ]);
+  });
+
   it('compact mengurangi jumlah label', () => {
     const { option } = buildTimeSeriesOption({ ...base, series: [sell], compact: true });
     expect((option.xAxis as { splitNumber: number }).splitNumber).toBe(3);
