@@ -14,8 +14,8 @@
     "last_success_at": "2026-12-29T01:20:57Z",
     "last_data_date": "2026-12-29",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-29T01:21:24Z",
-    "carry_over": false
+    "carry_over": false,
+    "updated_at": "2026-12-29T01:21:24Z"
   },
   "jisdor": {
     "last_run_id": "52264869316-1",
@@ -26,13 +26,13 @@
     "updated_at": "2026-12-28T09:23:16Z"
   },
   "logammulia": {
-    "last_run_id": "local-20261228100834",
+    "last_run_id": "local-20261229025212",
     "last_status": "success",
-    "last_success_at": "2026-12-28T10:08:43Z",
-    "last_data_date": "2026-12-28",
+    "last_success_at": "2026-12-29T02:52:18Z",
+    "last_data_date": "2026-12-29",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-28T10:08:50Z"
+    "updated_at": "2026-12-29T02:52:25Z",
+    "carry_over": false
   },
   "lotusarchi": {
     "last_run_id": "52293631167-1",
