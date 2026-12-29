@@ -1,21 +1,21 @@
 {
   "galeri24": {
-    "last_run_id": "52442832460-1",
+    "last_run_id": "52519225902-1",
     "last_status": "success",
-    "last_success_at": "2026-12-29T03:41:51Z",
+    "last_success_at": "2026-12-29T12:20:47Z",
     "last_data_date": "2026-12-29",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-29T03:42:15Z"
+    "updated_at": "2026-12-29T12:21:53Z",
+    "carry_over": false
   },
   "hrtagold": {
-    "last_run_id": "52424240544-1",
+    "last_run_id": "52519225902-1",
     "last_status": "success",
-    "last_success_at": "2026-12-29T01:20:57Z",
+    "last_success_at": "2026-12-29T12:20:39Z",
     "last_data_date": "2026-12-29",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-29T01:21:24Z"
+    "updated_at": "2026-12-29T12:21:53Z",
+    "carry_over": false
   },
   "jisdor": {
     "last_run_id": "52489917825-1",
@@ -35,30 +35,30 @@
     "updated_at": "2026-12-29T02:52:25Z"
   },
   "lotusarchi": {
-    "last_run_id": "52463460355-1",
+    "last_run_id": "52519225902-1",
     "last_status": "success",
-    "last_success_at": "2026-12-29T06:21:07Z",
+    "last_success_at": "2026-12-29T12:20:54Z",
     "last_data_date": "2026-12-29",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-29T06:21:29Z"
+    "updated_at": "2026-12-29T12:21:53Z",
+    "carry_over": false
   },
   "pegadaian": {
-    "last_run_id": "52442832460-1",
+    "last_run_id": "52519225902-1",
     "last_status": "success",
-    "last_success_at": "2026-12-29T03:41:41Z",
+    "last_success_at": "2026-12-29T12:21:05Z",
     "last_data_date": "2026-12-29",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2026-12-29T03:42:15Z"
+    "updated_at": "2026-12-29T12:21:53Z",
+    "carry_over": false
   },
   "ubslifestyle": {
-    "last_run_id": "52490880709-1",
+    "last_run_id": "52519225902-1",
     "last_status": "stale",
     "last_success_at": "2026-12-28T12:20:52Z",
     "last_data_date": "2026-12-28",
     "consecutive_failures": 1,
-    "updated_at": "2026-12-29T09:27:04Z",
+    "updated_at": "2026-12-29T12:21:53Z",
     "carry_over": false
   },
   "worldbank": {
