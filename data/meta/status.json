@@ -53,13 +53,13 @@
     "updated_at": "2026-12-29T03:42:15Z"
   },
   "ubslifestyle": {
-    "last_run_id": "52463460355-1",
-    "last_status": "failed",
+    "last_run_id": "52489917826-1",
+    "last_status": "stale",
     "last_success_at": "2026-12-28T12:20:52Z",
     "last_data_date": "2026-12-28",
     "consecutive_failures": 1,
-    "carry_over": false,
-    "updated_at": "2026-12-29T06:21:29Z"
+    "updated_at": "2026-12-29T09:23:32Z",
+    "carry_over": false
   },
   "worldbank": {
     "last_run_id": "51554265261-1",
