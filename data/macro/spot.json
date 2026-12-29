@@ -1,9 +1,9 @@
 {
-  "fetched_at": "2026-12-28T09:22:47Z",
-  "xau_usd_oz": 3602.689941,
-  "usd_idr": 18442,
+  "fetched_at": "2026-12-29T09:20:56Z",
+  "xau_usd_oz": 3614.860107,
+  "usd_idr": 18458,
   "usd_idr_series": "usd_idr_jisdor",
-  "usd_idr_date": "2026-12-23",
+  "usd_idr_date": "2026-12-28",
   "source": "xaus",
   "stale": false
 }
