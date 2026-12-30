@@ -790,3 +790,13 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - Halaman tanpa tabel yang bukan penolakan tetap `PARSE_ERROR` (perubahan layout).
 - Tidak memakai proxy, rotasi IP, atau penyamaran (sama dengan D-82).
 **Konsekuensi:** selama BI menolak, run `jisdor` berstatus `success` dengan catatan fallback, jadi alarm tidak berbunyi dan seri JISDOR tertinggal. Halaman BI memuat 10 hari kerja, jadi celah terisi sendiri bila akses pulih sebelum itu.
+
+### D-86 — JISDOR diambil dari VPS Jakarta milik pemilik (melengkapi D-36, D-85)
+
+**Konteks:** bi.go.id menolak runner GitHub sejak 29 Des 2026 (D-85). Satu request dari VPS Jakarta milik pemilik dengan User-Agent proyek diterima (30 Des 2026).
+**Keputusan (pemilik, 30 Des 2026):**
+- Cron di VPS menjalankan `ops/vps-jisdor/run.sh` pada hari kerja 15.45 WIB, dan 16.50 WIB bila kurs hari itu belum ada. Hanya untuk `jisdor`, satu halaman per run, User-Agent tetap jujur.
+- Data dikerjakan di worktree sementara dari `origin/main`. Bila push kalah cepat dari workflow GitHub, merge diulang di atas ujung cabang terbaru (setara D-80), bukan rebase.
+- Push memakai deploy key khusus repo ini. Bukan self-hosted runner, karena repo publik dan pull request orang lain bisa menjalankan kode di server.
+- Tidak dipakai untuk Logam Mulia: situs itu menolak akses otomatis, bukan hanya jaringan tertentu (D-82). Bila VPS juga ditolak BI, tidak berpindah IP lagi.
+**Konsekuensi:** `scrape-macro` di GitHub untuk sementara tetap mencoba `jisdor` pukul 16.20 WIB dan jatuh ke ECB; statusnya `success`, sehingga watchdog belum bisa melihat bila VPS mati. Setelah VPS terbukti jalan, `jisdor` diberi `manual: true` di `config/sources.yml` agar GitHub berhenti memintanya dan watchdog 23.20 WIB menjaga VPS.

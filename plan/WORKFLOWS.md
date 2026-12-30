@@ -297,6 +297,7 @@ on:
 - `plan` memilih `xaus` dan `jisdor`, ditambah `worldbank` bila tanggal ≥ 5 dan rata-rata bulan lalu belum ada di `xau_usd_oz` frekuensi `M`.
 - Setiap scraper makro mengambil **10 hari terakhir** dan meng-upsert semuanya. Akhir pekan, libur, dan run yang terlewat tertutup otomatis; baris yang tidak berubah tidak disentuh.
 - Tidak ada matrix `browser`.
+- `jisdor` juga diambil dari VPS Jakarta pada 15.45 dan 16.50 WIB hari kerja (`ops/vps-jisdor/`, D-86), karena BI menolak runner GitHub (D-85).
 - `merge` juga menimpa `data/macro/spot.json` dan mengisi ulang kursnya dari hasil upsert semua sumber; run `jisdor` tanpa `xaus` memperbarui kurs spot tersimpan (D-84).
 
 ### 3.4 `backfill.yml`
@@ -470,7 +471,7 @@ Alternatif lebih ketat: ruleset wajib PR + status check, dengan **deploy key** (
 | `DATA_DEPLOY_KEY` | Secret (opsional) | Workflow penulis data, bila memakai proteksi ketat |
 | `SCRAPER_USER_AGENT` | Variable | Scraper HTTP, mis. `gold-price-tracker/1.0 (+https://github.com/hafidznrg/gold-price-tracker)` |
 
-`GITHUB_TOKEN` cukup untuk commit data dan Issues. Satu-satunya PAT adalah fine-grained token (hanya repo ini, Actions read/write) milik Worker `apps/trigger`, disimpan sebagai secret Cloudflare `GITHUB_TOKEN` bersama salinan `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` (D-45).
+`GITHUB_TOKEN` cukup untuk commit data dan Issues. VPS JISDOR memakai deploy key bertulis khusus repo ini (D-86). Satu-satunya PAT adalah fine-grained token (hanya repo ini, Actions read/write) milik Worker `apps/trigger`, disimpan sebagai secret Cloudflare `GITHUB_TOKEN` bersama salinan `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` (D-45).
 
 ## 7. Vercel
 
