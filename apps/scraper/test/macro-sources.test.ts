@@ -216,6 +216,23 @@ describe('fetchRaw', () => {
     expect((err as ScrapeError).message).toContain('fallback Frankfurter gagal');
   });
 
+  it('jisdor: halaman "Akses Ditolak" HTTP 200 → fallback Frankfurter; keduanya gagal → BLOCKED (D-85)', async () => {
+    const rejected =
+      '<title>Bank Indonesia</title><h1>Akses Ditolak</h1>' +
+      '<p>URL yang Anda minta ditolak.<br>Support ID Anda adalah: 123456789</p>' +
+      '<p>The requested URL was rejected. Your support ID is: 123456789</p>';
+    stubFetch({ [BI]: html(rejected), [FRANKFURTER]: ok(ecbCsv, 'text/csv') });
+    const payload = await jisdor.fetchRaw(ctx({ date: '2026-10-26' }));
+    const r = jisdor.parse(payload);
+    expect(r.rows.every((x) => x.series === 'usd_idr_ecb')).toBe(true);
+    expect(r.note).toContain('Akses Ditolak');
+    expect(r.note).toContain('Support ID 123456789');
+
+    stubFetch({ [BI]: html(rejected), [FRANKFURTER]: new Response('x', { status: 404 }) });
+    const err = await jisdor.fetchRaw(ctx()).catch((e: unknown) => e);
+    expect((err as ScrapeError).code).toBe('BLOCKED');
+  });
+
   it('jisdor: halaman terbaca tanpa tabel → raw menyimpan seluruh halaman, tanpa fallback', async () => {
     const calls = stubFetch({ [BI]: html('<html>perubahan layout</html>') });
     const payload = await jisdor.fetchRaw(ctx());

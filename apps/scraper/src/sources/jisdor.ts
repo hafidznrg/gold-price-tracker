@@ -10,7 +10,8 @@ import type { ParsedRow, ParseResult, RawPayload, SourceScraper } from './types'
 // TECH-SPEC §5.5 — JISDOR harian: `GET` halaman BI memuat tabel 10 hari kerja terakhir (D-21),
 // semuanya di-upsert ke `usd_idr_jisdor`. Bila BI tidak dapat diakses, fallback ke Frankfurter
 // (jendela yang sama) yang ditulis ke `usd_idr_ecb` — seri terpisah, tidak pernah menimpa JISDOR.
-// Hanya kegagalan akses yang memicu fallback; halaman terbaca tapi tabelnya hilang = PARSE_ERROR.
+// Hanya kegagalan akses yang memicu fallback, termasuk halaman penolakan firewall BI yang datang
+// dengan HTTP 200 (D-85); halaman terbaca tapi tabelnya hilang = PARSE_ERROR.
 
 /** Jendela fallback Frankfurter (hari kalender); setara 10 hari kerja BI. */
 export const FALLBACK_DAYS = 14;
@@ -24,6 +25,18 @@ export type JisdorRaw =
   | { source: 'frankfurter'; csv: string; reason: string };
 
 const STRIPED = /^<table[^>]*table-striped/;
+
+/**
+ * Halaman penolakan firewall BI (HTTP 200, judul "Bank Indonesia"): pesan galat berikut Support ID
+ * untuk ditanyakan ke BI; null bila bukan halaman penolakan (D-85).
+ */
+export function rejection(html: string): string | null {
+  if (!/The requested URL was rejected|URL yang Anda minta ditolak/i.test(html)) return null;
+  const id = /support ID(?: Anda)?(?: is| adalah)?:?\s*(\d+)/i.exec(
+    html.replace(/<[^>]+>/g, ' '),
+  )?.[1];
+  return `HTTP 200 (halaman "Akses Ditolak" firewall BI${id ? `, Support ID ${id}` : ''})`;
+}
 
 /** Tabel JISDOR halaman BI → baris `usd_idr_jisdor` (urut tanggal). */
 export function parseTable(table: string): ParsedRow<MacroRow>[] {
@@ -89,6 +102,8 @@ export const jisdor: SourceScraper<MacroRow> = {
     try {
       const page = await fetchOk(ctx, PAGE_URL);
       const html = page.body.toString('utf8');
+      const rejected = rejection(html);
+      if (rejected) throw new ScrapeError('BLOCKED', `${rejected} dari ${PAGE_URL}`);
       const table = tables(html).find((t) => STRIPED.test(t)) ?? '';
       const raw: JisdorRaw = table ? { source: 'bi', table } : { source: 'bi', table, page: html };
       return { body: JSON.stringify(raw), contentType: 'application/json', fetchedAt };

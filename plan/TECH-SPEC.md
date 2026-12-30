@@ -247,7 +247,7 @@ Hasil riset P0-10 (25 Okt 2026, fixture di `apps/scraper/test/fixtures/xaus/`):
 
 - Sumber: halaman histori JISDOR di bi.go.id (terbit 15.15 WIB hari kerja).
 - Setiap run mengambil **10 hari terakhir** dan meng-upsert semuanya.
-- Fallback harian bila BI tidak dapat diakses: Frankfurter `usd_idr_ecb` (disimpan sebagai seri terpisah, bukan menimpa JISDOR).
+- Fallback harian bila BI tidak dapat diakses (termasuk halaman "Akses Ditolak" ber-HTTP 200, D-85): Frankfurter `usd_idr_ecb` (disimpan sebagai seri terpisah, bukan menimpa JISDOR).
 
 Hasil riset P0-10 (25 Okt 2026, fixture di `apps/scraper/test/fixtures/jisdor/`):
 

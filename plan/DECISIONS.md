@@ -781,3 +781,12 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - `merge` mengisi ulang `usd_idr`, `usd_idr_series`, dan `usd_idr_date` di `spot.json` setelah semua sumber di-upsert, dengan aturan D-36 (tanggal terbaru menang, JISDOR bila sama). Run kurs tanpa `xaus` memperbarui spot tersimpan. Kurs tidak pernah mundur, dan baris karantina tidak dipakai.
 - `carry_over` di `status.json` dan pemeriksaan riwayat watchdog (D-81) bernilai true bila **salah satu produk** (`gold_bar`, `gold_savings`) semua barisnya carry-over (`hasCarryOverProduct`, `@gold/schema`). Kartu web tidak berubah karena sudah menilai per seri.
 **Konsekuensi:** pada hari Minggu dan libur, watchdog juga mengalarmkan Pegadaian seperti Galeri24, dan retry menjalankannya lagi (commit `+0`). Status lama terkoreksi pada run berikutnya.
+
+### D-85 — Halaman "Akses Ditolak" BI (HTTP 200) dihitung sebagai blokir (melengkapi D-36)
+
+**Konteks:** sejak 29 Des 2026 firewall bi.go.id menolak runner GitHub dengan halaman "Akses Ditolak" ber-HTTP 200 (29 Des 16.21 WIB `westus`, 30 Des 00.33 WIB `eastus`, probe 30 Des 10.12 WIB `westus2`), padahal `westus2` dan `eastus` masih diterima antara 15 dan 25 Des. Dari IP rumah, User-Agent proyek yang sama tetap menerima halaman lengkap. Karena statusnya 200, run tercatat `PARSE_ERROR` dan fallback ECB (D-36) tidak berjalan.
+**Keputusan (pemilik, 30 Des 2026):**
+- Halaman penolakan dikenali dari teksnya dan diperlakukan sebagai `BLOCKED`, sehingga fallback Frankfurter → `usd_idr_ecb` berjalan. Support ID dicatat di `error_message` untuk ditanyakan ke BI.
+- Halaman tanpa tabel yang bukan penolakan tetap `PARSE_ERROR` (perubahan layout).
+- Tidak memakai proxy, rotasi IP, atau penyamaran (sama dengan D-82).
+**Konsekuensi:** selama BI menolak, run `jisdor` berstatus `success` dengan catatan fallback, jadi alarm tidak berbunyi dan seri JISDOR tertinggal. Halaman BI memuat 10 hari kerja, jadi celah terisi sendiri bila akses pulih sebelum itu.
