@@ -1663,3 +1663,4 @@ date,series,frequency,value,unit,source,scraped_at,run_id,origin
 2026-12-23,xau_usd_oz,D,3624.84,USD/ozt,xaus,2026-12-24T16:53:06Z,51628623395-1,scrape
 2026-12-24,xau_usd_oz,D,3636.99,USD/ozt,xaus,2026-12-25T09:21:13Z,51761967449-1,scrape
 2026-12-28,xau_usd_oz,D,3594.3,USD/ozt,xaus,2026-12-29T09:21:36Z,52489917825-1,scrape
+2026-12-29,xau_usd_oz,D,3542.26,USD/ozt,xaus,2026-12-30T09:21:20Z,52719965028-1,scrape
