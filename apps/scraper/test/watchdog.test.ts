@@ -111,7 +111,8 @@ describe('jadwal (D-46)', () => {
       sources: '',
       force: false,
       monthlyGold: ['2026-10-01'],
-      config,
+      // Di config asli jisdor `manual` (D-86); di sini dijadwalkan agar aturan retry tetap teruji.
+      config: { ...config, sources: config.sources.map((s) => ({ ...s, manual: false })) },
       status,
       now,
     });

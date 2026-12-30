@@ -477,8 +477,8 @@ describe('jadwal Cloudflare D-67 (konfigurasi asli, Sabtu 14 Nov 2026)', () => {
     });
   });
 
-  it('sumber `manual` tidak pernah dijadwalkan, termasuk saat sapuan 19.20 (D-82)', () => {
-    expect(repo.sources.filter((s) => s.manual).map((s) => s.id)).toEqual(['logammulia']);
+  it('sumber `manual` tidak pernah dijadwalkan, termasuk saat sapuan 19.20 (D-82, D-86)', () => {
+    expect(repo.sources.filter((s) => s.manual).map((s) => s.id)).toEqual(['logammulia', 'jisdor']);
     const sweep = plan(input({ config: repo, schedule: '20 12 * * *', now: at('19:20') }));
     expect(sweep.sources).toEqual(ALL.filter((s) => s !== 'logammulia'));
     const all = { config: repo, event: 'workflow_dispatch', schedule: '', now: at('19:20') };

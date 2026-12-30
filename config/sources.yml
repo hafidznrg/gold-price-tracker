@@ -1,6 +1,6 @@
 # SOURCE + MACRO_SERIES (DATA-MODEL §3.5). Ditulis manusia lewat PR; state bot ada di data/meta/status.json.
 #
-# `manual: true` (D-82): `plan` tidak pernah menjadwalkan sumber ini, tetapi watchdog tetap memeriksanya.
+# `manual: true` (D-82, D-86): `plan` tidak pernah menjadwalkan sumber ini, tetapi watchdog tetap memeriksanya.
 # Aktif: galeri24 (P6-06), lotusarchi (P6-09), ubslifestyle (P1-04), pegadaian (P1-07), hrtagold (P7-04), xaus (P2-03),
 # jisdor (P2-04), worldbank (P2-05, hanya dipilih `plan` bila rata-rata bulan lalu belum ada).
 # `probe` dan run manual yang menyebut sumber secara eksplisit tetap bisa menjalankan sumber nonaktif.
@@ -119,6 +119,7 @@ sources:
     update_calendar: business_days_id
     parser_version: 1.0.0
     enabled: true
+    manual: true # BI menolak runner GitHub; diambil cron VPS Jakarta, ops/vps-jisdor (D-85, D-86)
     notes: GET halaman = 10 hari kerja terakhir; backfill lewat postback ButtonExport → XLSX (D-21). Bila BI tidak dapat diakses, fallback Frankfurter ke usd_idr_ecb (TECH-SPEC §5.5).
 
   - id: worldbank

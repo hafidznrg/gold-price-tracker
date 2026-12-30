@@ -293,20 +293,20 @@ describe('plan scrape-macro', () => {
     const r = plan(input({ now: new Date('2026-11-05T09:45:00Z'), monthlyGold: ['2026-09-01'] }));
     expect(r.slot).toBe('primary');
     expect(r.date).toBe('2026-11-05');
-    expect(r.sources).toEqual(['xaus', 'jisdor', 'worldbank']);
+    expect(r.sources).toEqual(['xaus', 'worldbank']); // jisdor dari VPS (D-86)
     expect(r.matrix.include.every((m) => m.browser === false)).toBe(true);
     expect(r.has_work).toBe(true);
   });
 
   it('worldbank dilewati sebelum tanggal 5 dan bila rata-rata bulan lalu sudah ada', () => {
     const early = plan(input({ monthlyGold: [] })); // 4 Nov
-    expect(early.sources).toEqual(['xaus', 'jisdor']);
+    expect(early.sources).toEqual(['xaus']);
     expect(early.skipped).toEqual([{ source: 'worldbank', reason: 'tanggal < 5' }]);
 
     const have = plan(
       input({ now: new Date('2026-11-06T09:45:00Z'), monthlyGold: ['2026-10-01'] }),
     );
-    expect(have.sources).toEqual(['xaus', 'jisdor']);
+    expect(have.sources).toEqual(['xaus']);
     expect(have.skipped[0]).toMatchObject({
       source: 'worldbank',
       reason: expect.stringContaining('2026-10'),
@@ -314,7 +314,7 @@ describe('plan scrape-macro', () => {
 
     // Awal tahun: bulan lalu = Desember tahun sebelumnya.
     const jan = plan(input({ now: new Date('2027-01-06T09:45:00Z'), monthlyGold: ['2026-12-01'] }));
-    expect(jan.sources).toEqual(['xaus', 'jisdor']);
+    expect(jan.sources).toEqual(['xaus']);
     const janMissing = plan(input({ now: new Date('2027-01-06T09:45:00Z'), monthlyGold: [] }));
     expect(janMissing.sources).toContain('worldbank');
   });
@@ -323,7 +323,7 @@ describe('plan scrape-macro', () => {
     const r = plan(input({ event: 'workflow_dispatch', schedule: '', sources: 'worldbank' }));
     expect(r).toMatchObject({ slot: 'manual', sources: ['worldbank'] });
     const all = plan(input({ event: 'workflow_dispatch', schedule: '', monthlyGold: [] }));
-    expect(all.sources).toEqual(['xaus', 'jisdor']); // 4 Nov < 5
+    expect(all.sources).toEqual(['xaus']); // 4 Nov < 5
   });
 
   it('targetDate untuk cron hari kerja: kemunculan terakhir ≤ now (D-27)', () => {

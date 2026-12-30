@@ -294,10 +294,10 @@ on:
       sources: { description: Sumber dipisah koma, required: false, default: '' }
 ```
 
-- `plan` memilih `xaus` dan `jisdor`, ditambah `worldbank` bila tanggal ≥ 5 dan rata-rata bulan lalu belum ada di `xau_usd_oz` frekuensi `M`.
+- `plan` memilih `xaus`, ditambah `worldbank` bila tanggal ≥ 5 dan rata-rata bulan lalu belum ada di `xau_usd_oz` frekuensi `M`.
 - Setiap scraper makro mengambil **10 hari terakhir** dan meng-upsert semuanya. Akhir pekan, libur, dan run yang terlewat tertutup otomatis; baris yang tidak berubah tidak disentuh.
 - Tidak ada matrix `browser`.
-- `jisdor` juga diambil dari VPS Jakarta pada 15.45 dan 16.50 WIB hari kerja (`ops/vps-jisdor/`, D-86), karena BI menolak runner GitHub (D-85).
+- `jisdor` bertanda `manual: true` dan hanya diambil dari VPS Jakarta pada 15.45 dan 16.50 WIB hari kerja (`ops/vps-jisdor/`, D-86), karena BI menolak runner GitHub (D-85). Watchdog 23.20 WIB memberi alarm bila VPS tidak mengirim run sukses hari itu.
 - `merge` juga menimpa `data/macro/spot.json` dan mengisi ulang kursnya dari hasil upsert semua sumber; run `jisdor` tanpa `xaus` memperbarui kurs spot tersimpan (D-84).
 
 ### 3.4 `backfill.yml`
