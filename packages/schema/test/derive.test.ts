@@ -13,6 +13,7 @@ import {
   isYearVariant,
   matchAcrossSources,
   newestYearVariant,
+  yearVariants,
   perGram,
   premiumAntamSeries,
   premiumAt,
@@ -272,6 +273,12 @@ describe('§6.2 as-of join', () => {
         newestYearVariant([{ variant: '' }, { variant: 'non_pegadaian' }, { variant: '2025' }]),
       ).toBe('2025');
       expect(newestYearVariant([{ variant: 'non_pegadaian' }])).toBeNull();
+    });
+
+    it('yearVariants: unik, terbaru dulu, tanpa varian non-tahun', () => {
+      const rows = ['2026', '', '2027', '2026', 'prime', '2025'].map((variant) => ({ variant }));
+      expect(yearVariants(rows)).toEqual(['2027', '2026', '2025']);
+      expect(yearVariants([{ variant: '' }])).toEqual([]);
     });
 
     it("Galeri24 ('' + non_pegadaian): default = '', sumber tidak hilang", () => {

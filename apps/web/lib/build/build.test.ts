@@ -717,7 +717,7 @@ describe('pickHighlightSeries: variant non-tahun', () => {
     const series = [g('', 2_560_000, 2_286_000), g('non_pegadaian', 2_464_000, 2_178_000)];
     const hit = pickHighlightSeries(series as never, '2026-11-17');
     expect(hit?.main.ref.variant).toBe('');
-    expect(hit?.fallback).toBeNull();
+    expect(hit?.fallbacks).toEqual([]);
   });
   it('hanya non_pegadaian current: tidak ada kartu', () => {
     expect(pickHighlightSeries([g('non_pegadaian', 1, 1)] as never, '2026-11-17')).toBeNull();
@@ -732,15 +732,15 @@ describe('pickHighlightSeries: variant non-tahun', () => {
     const series = [h('', 1, 2_258_000), h('', 25, 56_000_000), h('prime', 25, 57_000_000)];
     const hit = pickHighlightSeries(series as never, '2026-11-21');
     expect(hit?.main.ref).toMatchObject({ variant: '', w: 1 });
-    expect(hit?.fallback).toBeNull();
+    expect(hit?.fallbacks).toEqual([]);
     // Hanya Prime current: tidak ada kartu.
     expect(pickHighlightSeries([h('prime', 25, 1)] as never, '2026-11-21')).toBeNull();
   });
-  it('UBS: tahun terbaru tetap menang, penyambung variant kosong', () => {
+  it('UBS: tahun terbaru menang; penyambung = tahun lain, lalu variant kosong', () => {
     const series = [g('', 1, 1), g('2025', 2, 2), g('2026', 3, 3)];
     const hit = pickHighlightSeries(series as never, '2026-11-17');
     expect(hit?.main.ref.variant).toBe('2026');
-    expect(hit?.fallback?.ref.variant).toBe('');
+    expect(hit?.fallbacks.map((s) => s.ref.variant)).toEqual(['2025', '']);
   });
 });
 

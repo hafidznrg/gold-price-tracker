@@ -811,3 +811,12 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - `pnpm logammulia` menjalankan `scrape --raw`, `merge`, commit, dan push di worktree sementara dari `origin/main`; merge diulang bila push kalah cepat (pola D-86). Hanya hasil `success` bertanggal hari ini yang di-commit.
 - Tanpa pengingat Telegram untuk saat ini; watchdog tetap memberi alarm bila data hari itu belum masuk.
 **Konsekuensi:** tetap bergantung pada pemilik setiap hari. Bila situs mengubah tabel atau grafik, bookmarklet perlu diperbarui dan dipasang ulang.
+
+### D-88 — Riwayat UBS Lifestyle disambung lintas tahun produksi (melengkapi D-08, D-28)
+
+**Konteks:** 1 Jan 2027 UBS Lifestyle mengganti label tabelnya dari "Tahun 2026" menjadi "Tahun 2027". Web hanya membaca tahun produksi terbaru dan seri backfill `''`, sehingga riwayat harian 26 Okt–31 Des 2026 hilang dari Riwayat harga, tren beranda, Spread, dan Kalkulator, dan kartu UBS kehilangan pembanding kemarin. Datanya sendiri utuh di CSV.
+**Keputusan (pemilik, 1 Jan 2027):**
+- Tampilan menyambung semua tahun produksi menjadi satu seri, dari terbaru ke terlama, lalu `''`. Bila dua label ada pada tanggal yang sama, tahun terbaru menang (`yearVariants`, `@gold/schema`).
+- Kartu beranda mengambil pembanding dan spark dari sambungan yang sama. CSV dan `series[]` di `latest.json` tetap terpisah per `variant`.
+- Syarat "titik terendah/tertinggi 30 hari" tidak berubah: minimal 10 hari data (D-76), kini dinilai dari riwayat tersambung.
+**Konsekuensi:** pergantian label Januari berikutnya tidak perlu tindakan. Bila kelak harga antar tahun produksi berbeda, pergantian label tampak sebagai lonjakan harga pada hari itu.

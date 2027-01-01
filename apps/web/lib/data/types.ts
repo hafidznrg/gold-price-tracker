@@ -157,8 +157,8 @@ export interface Highlight {
   /** Lihat `LatestSeries.carry_over`. */
   carry_over: boolean;
   /**
-   * Buyback spark UBS disambung dari seri backfill `variant=''` untuk hari tanpa seri tahun
-   * produksi (D-28). `spliced_from` = variant penyambung, null bila tidak disambung.
+   * Spark UBS disambung dari tahun produksi sebelumnya, lalu seri backfill `variant=''` (D-28,
+   * D-88). `spliced_from` = variant penyambung pertama yang dipakai, null bila tidak disambung.
    */
   spark: Spark & { spliced_from: string | null };
 }

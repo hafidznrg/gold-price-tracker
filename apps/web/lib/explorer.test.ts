@@ -107,7 +107,7 @@ const meta = (rows: Partial<MetaFile['series'][number]>[]) =>
   }) as Pick<MetaFile, 'series'>;
 
 describe('explorerOptions', () => {
-  it('UBS: varian tahun berjalan + backfill, tanggal pertama per jenis harga', () => {
+  it('UBS: semua tahun produksi (terbaru dulu) + backfill, tanggal pertama per jenis harga', () => {
     const opts = explorerOptions(
       meta([
         { variant: '', first_sell_date: null, first_buyback_date: '2023-11-20' },
@@ -116,8 +116,8 @@ describe('explorerOptions', () => {
       ]),
     );
     expect(opts).toHaveLength(1);
-    expect(opts[0]?.variants).toEqual(['2026', '']);
-    expect(opts[0]?.first).toEqual({ sell: '2026-10-26', buyback: '2023-11-20' });
+    expect(opts[0]?.variants).toEqual(['2026', '2025', '']);
+    expect(opts[0]?.first).toEqual({ sell: '2025-01-01', buyback: '2023-11-20' });
   });
 
   it("Galeri24: non_pegadaian bukan 'tahun'; opsi biasa tetap [''] dan np jadi opsi sendiri", () => {

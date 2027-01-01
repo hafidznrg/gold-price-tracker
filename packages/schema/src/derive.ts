@@ -237,10 +237,14 @@ export function isYearVariant(v: string): boolean {
   return /^\d{4}$/.test(v);
 }
 
+/** Semua tahun produksi di antara baris, tanpa duplikat, terbaru lebih dulu (urutan sambung D-88). */
+export function yearVariants(rows: readonly Pick<PriceRow, 'variant'>[]): string[] {
+  return [...new Set(rows.map((r) => r.variant).filter(isYearVariant))].sort().reverse();
+}
+
 /** Tahun produksi terbaru di antara baris (buyback UBS, "tahun berjalan"); null bila tidak ada. */
 export function newestYearVariant(rows: readonly Pick<PriceRow, 'variant'>[]): string | null {
-  const years = rows.map((r) => r.variant).filter(isYearVariant);
-  return years.length === 0 ? null : years.sort().at(-1)!;
+  return yearVariants(rows)[0] ?? null;
 }
 
 /**

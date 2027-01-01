@@ -1,4 +1,10 @@
-import type { Brand, PriceSource, Product } from '@gold/schema';
+import {
+  newestYearVariant,
+  yearVariants,
+  type Brand,
+  type PriceSource,
+  type Product,
+} from '@gold/schema';
 import {
   BRAND_LABELS,
   buybackFromGram,
@@ -176,12 +182,20 @@ function opt(
   };
 }
 
-/** Tahun produksi UBS Lifestyle berjalan dari latest. */
+const ubsGram = (latest: LatestFile) =>
+  latest.series.filter((s) => s.source === 'ubslifestyle' && s.w === 1);
+
+/** Tahun produksi UBS Lifestyle berjalan (terbaru yang masih `current`) dari latest. */
 export function ubsYear(latest: LatestFile): string {
-  const hit = latest.series.find(
-    (s) => s.source === 'ubslifestyle' && s.variant !== '' && s.current && s.w === 1,
+  return (
+    newestYearVariant(ubsGram(latest).filter((s) => s.current)) ??
+    String(new Date().getUTCFullYear())
   );
-  return hit?.variant ?? String(new Date().getUTCFullYear());
+}
+
+/** Tahun berjalan dulu, lalu tahun produksi lain (terbaru ke terlama) untuk menyambung riwayat (D-88). */
+function ubsVariants(latest: LatestFile): string[] {
+  return [...new Set([ubsYear(latest), ...yearVariants(ubsGram(latest))])];
 }
 
 const LA_FILE = 'lotusarchi-lotusarchi';
@@ -248,12 +262,12 @@ export function buildOptions(latest: LatestFile): {
     'ubslifestyle',
     'ubs',
     'gold_bar',
-    [y],
+    ubsVariants(latest),
     1,
     `UBS Lifestyle · UBS · 1 g · produksi ${y}`,
     'UBS Lifestyle',
   );
-  const ubsBuy: SpreadOption = { ...ubs, variants: [y, ''] };
+  const ubsBuy: SpreadOption = { ...ubs, variants: [...ubs.variants, ''] };
   const tab = opt(
     'tab',
     'pegadaian-pegadaian',
@@ -381,24 +395,31 @@ export const POPULAR_PAIRS: { sell: string; buyback: string; label: string }[] =
   { sell: 'ubsl-ubs', buyback: 'ubsl-ubs', label: 'UBS: UBS Lifestyle → UBS Lifestyle' },
 ];
 
-/** Riwayat harga jual per gram dari file series ringkas. */
-export function sellPoints(file: Pick<SeriesFile, 'rows'>, o: SpreadOption): Pt[] {
-  return selectSeries(file, { variant: o.variants[0] as string, w: o.w, price: 'sell' }).map(
-    (p) => ({ date: p.date, value: perGramPrice(p.value, o.w) as number }),
-  );
-}
-
-/** Riwayat buyback per gram; beberapa variant digabung, variant awal menang. */
-export function buybackPoints(file: Pick<SeriesFile, 'rows'>, o: SpreadOption): Pt[] {
+/** Riwayat satu jenis harga per gram; beberapa variant digabung, variant awal menang. */
+function mergedPoints(
+  file: Pick<SeriesFile, 'rows'>,
+  o: SpreadOption,
+  price: 'sell' | 'buyback',
+): Pt[] {
   const by = new Map<string, number>();
   for (const v of [...o.variants].reverse()) {
-    for (const p of selectSeries(file, { variant: v, w: o.w, price: 'buyback' })) {
+    for (const p of selectSeries(file, { variant: v, w: o.w, price })) {
       by.set(p.date, perGramPrice(p.value, o.w) as number);
     }
   }
   return [...by]
     .map(([date, value]) => ({ date, value }))
     .sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+/** Riwayat harga jual per gram dari file series ringkas. */
+export function sellPoints(file: Pick<SeriesFile, 'rows'>, o: SpreadOption): Pt[] {
+  return mergedPoints(file, o, 'sell');
+}
+
+/** Riwayat buyback per gram dari file series ringkas. */
+export function buybackPoints(file: Pick<SeriesFile, 'rows'>, o: SpreadOption): Pt[] {
+  return mergedPoints(file, o, 'buyback');
 }
 
 /** Hari dengan jual dari `sell` dan buyback dari `buy`; file boleh sama. */

@@ -232,7 +232,9 @@ export function SpreadBoard({
         ? 'buyback biasa: untuk keping Antam yang dibeli di Pegadaian atau Galeri24'
         : '',
     'dicocokkan pada brand, produk, dan gramasi yang sama di tanggal yang sama',
-    buy.source === 'ubslifestyle' ? 'buyback UBS memakai tahun produksi berjalan' : '',
+    sell.source === 'ubslifestyle' || buy.source === 'ubslifestyle'
+      ? 'UBS Lifestyle memakai tahun produksi terbaru di tiap tanggal'
+      : '',
     allDays && allDays.length > 0 && allDays.length < 30
       ? `baru ${allDays.length} hari memiliki jual dan buyback sekaligus`
       : '',

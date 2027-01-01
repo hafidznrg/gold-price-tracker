@@ -6,7 +6,7 @@ import {
   goldIdrGram,
   goldIdrGramSeries,
   isYearVariant,
-  newestYearVariant,
+  yearVariants,
   premiumAt,
   type MacroRow,
   type MacroSeriesConfig,
@@ -111,13 +111,13 @@ export function latestOfSeries(s: SeriesGroup, fileLastDate: string): LatestSeri
 /**
  * Series kartu Hari ini untuk satu file: berat 1 g (atau berat terkecil bila tidak ada, mis.
  * Tabungan Emas 0,01 g), di antara series yang masih `current`; variant = tahun produksi
- * terbaru, selain itu `''`. Series `variant=''` dengan berat yang sama menjadi penyambung
- * spark (D-28).
+ * terbaru, selain itu `''`. Tahun produksi lain (terbaru ke terlama) lalu `variant=''` dengan
+ * berat yang sama menjadi penyambung (D-28, D-88).
  */
 export function pickHighlightSeries(
   series: readonly SeriesGroup[],
   fileLastDate: string,
-): { main: SeriesGroup; fallback: SeriesGroup | null } | null {
+): { main: SeriesGroup; fallbacks: SeriesGroup[] } | null {
   const current = series.filter((s) => s.rows.at(-1)!.date >= fileLastDate);
   if (current.length === 0) return null;
   const w = current.some((s) => s.ref.w === 1) ? 1 : Math.min(...current.map((s) => s.ref.w));
@@ -126,13 +126,30 @@ export function pickHighlightSeries(
     (s) => s.ref.w === w && (s.ref.variant === '' || isYearVariant(s.ref.variant)),
   );
   if (atW.length === 0) return null;
-  const variant = newestYearVariant(atW.map((s) => s.ref)) ?? '';
+  const variant = yearVariants(atW.map((s) => s.ref))[0] ?? '';
   const main = atW.find((s) => s.ref.variant === variant) ?? atW[0]!;
-  const fallback =
+  const sameW = series.filter((s) => s.ref.w === w);
+  const fallbacks =
     main.ref.variant === ''
-      ? null
-      : (series.find((s) => s.ref.w === w && s.ref.variant === '') ?? null);
-  return { main, fallback };
+      ? []
+      : [...yearVariants(sameW.map((s) => s.ref)), '']
+          .filter((v) => v !== main.ref.variant)
+          .flatMap((v) => sameW.filter((s) => s.ref.variant === v));
+  return { main, fallbacks };
+}
+
+/**
+ * Titik sebelum `date` dari series utama dan tahun produksi lain (tanggal terbaru menang; bila sama,
+ * series yang lebih awal di daftar). Dengan begitu pergantian label tahun tidak menghapus
+ * pembanding kemarin (D-88). Penyambung `''` (backfill, buyback saja) tidak dipakai.
+ */
+function previousPoint(series: readonly SeriesGroup[], date: string): PricePoint | null {
+  let best: PickRow | null = null;
+  for (const s of series) {
+    const r = s.rows.findLast((x) => x.date < date);
+    if (r && (best === null || r.date > best.date)) best = r;
+  }
+  return best && point(best);
 }
 
 function scale(v: number | null, factor: number): number | null {
@@ -152,21 +169,27 @@ export function buildHighlight(
   if (!fileLastDate) return null;
   const picked = pickHighlightSeries(splitSeries(group), fileLastDate);
   if (!picked) return null;
-  const { main, fallback } = picked;
+  const { main, fallbacks } = picked;
   const ls = latest.find((s) => s.key === main.key)!;
   const w = main.ref.w;
   const perGram = w !== 1;
   const g = (v: number | null) => (perGram ? perGramPrice(v, w) : v);
 
-  // Spark tersambung: nilai series utama, atau penyambung `variant=''` di hari tanpa nilai utama.
+  const prev = previousPoint([main, ...fallbacks.filter((s) => s.ref.variant !== '')], ls.date);
+  const change = {
+    sell: computeChange(ls.sell, prev?.sell ?? null),
+    buyback: computeChange(ls.buyback, prev?.buyback ?? null),
+  };
+
+  // Spark tersambung: nilai series utama, atau penyambung pertama yang punya nilai di hari itu.
   const spark = buildSpark(main.rows, ls.date);
   let splicedFrom: string | null = null;
-  if (fallback) {
+  for (const fallback of fallbacks) {
     const fb = buildSpark(fallback.rows, ls.date);
     const fill = (a: (number | null)[], b: (number | null)[] | null) =>
       a.map((v, i) => {
         if (v !== null || !b || b[i] === null || b[i] === undefined) return v;
-        splicedFrom = fallback.ref.variant;
+        splicedFrom ??= fallback.ref.variant;
         return b[i]!;
       });
     spark.sell = fill(spark.sell, fb.sell);
@@ -189,15 +212,15 @@ export function buildHighlight(
     source_updated_at: ls.source_updated_at,
     sell: g(ls.sell),
     buyback: g(ls.buyback),
-    prev: scalePoint(ls.prev, w, perGram),
+    prev: scalePoint(prev, w, perGram),
     change: {
-      sell: ls.change.sell && {
-        abs: round(ls.change.sell.abs * factor, 2),
-        pct: ls.change.sell.pct,
+      sell: change.sell && {
+        abs: round(change.sell.abs * factor, 2),
+        pct: change.sell.pct,
       },
-      buyback: ls.change.buyback && {
-        abs: round(ls.change.buyback.abs * factor, 2),
-        pct: ls.change.buyback.pct,
+      buyback: change.buyback && {
+        abs: round(change.buyback.abs * factor, 2),
+        pct: change.buyback.pct,
       },
     },
     spread: scale(ls.spread, factor),

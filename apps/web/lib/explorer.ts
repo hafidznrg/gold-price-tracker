@@ -1,5 +1,5 @@
 import type { Brand, PriceSource, Product } from '@gold/schema';
-import { isYearVariant } from '@gold/schema';
+import { yearVariants } from '@gold/schema';
 import {
   buybackFromGram,
   colorToken,
@@ -167,7 +167,7 @@ export interface ExplorerOption {
   kind: ProductKind;
   file: string;
   w: number;
-  /** Variant dibaca berurutan, yang awal menang: tahun produksi UBS berjalan lalu `''` (D-28). */
+  /** Variant dibaca berurutan, yang awal menang: tahun produksi UBS terbaru ke terlama, lalu `''` (D-28, D-88). */
   variants: string[];
   /** Tanggal data pertama per jenis harga; null = sumber tidak menampilkan. */
   first: Record<PriceField, string | null>;
@@ -243,12 +243,7 @@ export function explorerOptions(meta: Pick<MetaFile, 'series'>): ExplorerOption[
       });
       continue;
     }
-    const year = rows
-      .map((r) => r.variant)
-      .filter(isYearVariant)
-      .sort()
-      .at(-1);
-    const variants = (year ? [year, ''] : ['']).filter((v) => rows.some((r) => r.variant === v));
+    const variants = [...yearVariants(rows), ''].filter((v) => rows.some((r) => r.variant === v));
     const used = rows.filter((r) => variants.includes(r.variant));
     out.push({
       id: optionId({ source: r0.source, brand: r0.brand, w: r0.w }),
