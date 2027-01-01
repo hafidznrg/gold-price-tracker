@@ -70,11 +70,11 @@
     "updated_at": "2026-12-24T09:21:52Z"
   },
   "xaus": {
-    "last_run_id": "52938567632-1",
+    "last_run_id": "53118498275-1",
     "last_status": "success",
-    "last_success_at": "2026-12-31T09:20:58Z",
-    "last_data_date": "2026-12-30",
+    "last_success_at": "2027-01-01T09:21:28Z",
+    "last_data_date": "2026-12-31",
     "consecutive_failures": 0,
-    "updated_at": "2026-12-31T09:21:21Z"
+    "updated_at": "2027-01-01T09:21:45Z"
   }
 }
