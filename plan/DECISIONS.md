@@ -801,3 +801,13 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - Tidak dipakai untuk Logam Mulia: situs itu menolak akses otomatis, bukan hanya jaringan tertentu (D-82). Bila VPS juga ditolak BI, tidak berpindah IP lagi.
 - Setelah run pertama VPS berhasil (30 Des 2026 10.54 WIB), `jisdor` diberi `manual: true` di `config/sources.yml`: `scrape-macro` di GitHub tidak lagi memintanya, dan watchdog 23.20 WIB memberi alarm bila VPS tidak mengirim run sukses pada hari kerja.
 **Konsekuensi:** kurs bergantung pada VPS; bila VPS mati tidak ada fallback ECB, tetapi halaman BI memuat 10 hari kerja sehingga celah terisi saat VPS pulih. Bila BI menolak VPS, fallback ECB berstatus `success`, jadi watchdog diam dan hanya Telegram dari VPS (opsional) yang mengabarkannya. VPS tidak membuka atau menutup Issue.
+
+### D-87 — Logam Mulia: bookmarklet + satu perintah lokal (melengkapi D-82)
+
+**Konteks:** pengisian harian D-82 terdiri dari beberapa langkah manual. Pemindahan ke VPS dan browser headless ringan dipertimbangkan dan ditolak: situs menolak akses otomatis, dan pindah jaringan sambil menyamar bertentangan dengan D-82 dan D-86.
+**Keputusan (pemilik, 30 Des 2026):**
+- Pemilik membuka halaman sendiri, lalu mengklik bookmarklet (`apps/scraper/scripts/logammulia-bookmarklet.js`). Bookmarklet hanya membaca yang tampil, membuka tab grafik "Harga Jual", dan menyalin `{sha256, body}` ke clipboard.
+- Yang disalin hanya nama butik, tabel Emas Batangan, dan 10 titik terakhir grafik 1 g. Bagian lain halaman, termasuk nama akun, tidak ikut karena raw tersimpan di repo publik.
+- `pnpm logammulia` menjalankan `scrape --raw`, `merge`, commit, dan push di worktree sementara dari `origin/main`; merge diulang bila push kalah cepat (pola D-86). Hanya hasil `success` bertanggal hari ini yang di-commit.
+- Tanpa pengingat Telegram untuk saat ini; watchdog tetap memberi alarm bila data hari itu belum masuk.
+**Konsekuensi:** tetap bergantung pada pemilik setiap hari. Bila situs mengubah tabel atau grafik, bookmarklet perlu diperbarui dan dipasang ulang.

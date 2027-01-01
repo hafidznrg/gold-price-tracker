@@ -443,7 +443,7 @@ Pesan Telegram berisi: sumber, status, `error_code`, ringkasan pesan, tautan run
 
 | Skenario | Hasil |
 | --- | --- |
-| Satu sumber diblokir | Job matrix sumber itu merah; sumber lain tetap ditulis; Issue + Telegram. Logam Mulia tidak lagi dijadwalkan; diisi lewat browser biasa (D-82) |
+| Satu sumber diblokir | Job matrix sumber itu merah; sumber lain tetap ditulis; Issue + Telegram. Logam Mulia tidak lagi dijadwalkan; diisi lewat browser biasa dengan `pnpm logammulia` (D-82, D-87) |
 | Situs belum update di slot primary | Kode 3, tidak menulis; slot retry mencoba lagi |
 | Lonjakan harga > 10% | Baris ke karantina, sisanya ditulis; Issue `quarantine` |
 | Struktur HTML berubah | `PARSE_ERROR`/`SCHEMA_INVALID`, tidak menulis; raw tersimpan untuk perbaikan + `reparse` |

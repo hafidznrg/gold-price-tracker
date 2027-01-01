@@ -89,12 +89,25 @@ Kegagalan membuka satu Issue per sumber (label `pipeline-failure` dan `source:{i
 2. Tindakan per `error_code`:
    - Tanpa `error_code` (`stale`): sumber terlambat update. Biasanya pulih sendiri di slot berikutnya; bila perlu, jalankan scrape manual nanti.
    - `FETCH_HTTP`, `FETCH_TIMEOUT`: situs bermasalah atau sedang maintenance. Tunggu, lalu jalankan manual.
-   - `BLOCKED`: diblokir proteksi bot. Cek dengan workflow **probe**. Logam Mulia tidak lagi di-scrape dari Actions; datanya diisi dari browser biasa dengan `scrape --raw` (D-82).
+   - `BLOCKED`: diblokir proteksi bot. Cek dengan workflow **probe**. Logam Mulia tidak lagi di-scrape dari Actions; datanya diisi dari browser biasa dengan bookmarklet dan `pnpm logammulia` (D-87, lihat di bawah).
    - `PARSE_ERROR`, `SCHEMA_INVALID`: struktur situs berubah. Ambil raw dari `data/raw/`, perbarui parser, fixture, dan uji, lalu jalankan manual.
    - `VALIDATION_FAILED`: data tidak masuk akal (mis. buyback ≥ jual, gramasi kurang). Periksa raw sebelum mengubah aturan, dan catat perubahan aturan di DECISIONS.md.
 3. Issue `Pipeline gagal: merge` berarti data run itu tidak ter-commit (mis. push ditolak). Jalankan ulang run tersebut.
 
 Untuk menguji jalur notifikasi tanpa menyentuh data (mis. setelah mengganti secret Telegram): Actions → **notify-test** → `failed` (buka Issue + Telegram), lalu `recovered` (tutup Issue).
+
+### Logam Mulia harian (manual, D-87)
+
+Situsnya menolak akses otomatis, jadi halaman dibuka sendiri di browser biasa, sekali sehari setelah harga terbit (±08.40 WIB).
+
+Pasang sekali: jalankan `pnpm logammulia --bookmarklet`, buat bookmark baru di browser, lalu tempel isi clipboard di kolom URL. Ulangi bila `apps/scraper/scripts/logammulia-bookmarklet.js` berubah.
+
+Setiap hari:
+
+1. Buka <https://logammulia.com/harga-emas>, tunggu tabelnya tampil, lalu klik bookmark itu. Bila muncul tombol **Salin**, klik juga.
+2. Jalankan `pnpm logammulia`. Perintah ini memeriksa hash, tanggal, dan aturan validasi, lalu commit dan **push ke `main`**. Pakai `--dry-run` untuk melihat hasilnya tanpa push.
+
+Data dikerjakan di worktree sementara dari `origin/main`, jadi checkout lokal tidak berubah (jalankan `git pull` bila ingin melihat datanya). Bila halaman ditolak ("Access Denied"), berhenti dan jangan mencoba ulang (D-82).
 
 ### Karantina
 

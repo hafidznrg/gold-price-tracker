@@ -6,6 +6,7 @@
   "scripts": {
     "start": "tsx src/cli.ts",
     "check:macro": "tsx scripts/check-macro.ts",
+    "logammulia": "tsx scripts/logammulia-manual.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
