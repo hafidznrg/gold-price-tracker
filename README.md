@@ -2,11 +2,11 @@
 
 *Temukan momen terbaik membeli emas* · [gold.hafidznrg.my.id](https://gold.hafidznrg.my.id)
 
-Platform untuk melihat pergerakan historis harga emas batangan di Indonesia: **harga jual toko**, **harga buyback**, dan **spread** untuk Antam, UBS, dan Galeri24, dibandingkan dengan harga emas dunia (XAU/USD) dan kurs USD/IDR.
+Platform untuk melihat pergerakan historis harga emas batangan di Indonesia: **harga jual toko**, **harga buyback**, dan **spread** untuk Antam, UBS, Galeri24, Lotus Archi, EMASKU, dan Tabungan Emas Pegadaian, dibandingkan dengan harga emas dunia (XAU/USD) dan kurs USD/IDR.
 
-Data dikumpulkan otomatis setiap hari oleh GitHub Actions dari logammulia.com, pegadaian.co.id, ubslifestyle.com, galeri24.co.id, lotusarchi.com, dan hrtagold.id (EMASKU), disimpan sebagai CSV di repository ini (*git-as-database*), lalu disajikan sebagai situs statis di Vercel.
+Data dikumpulkan setiap hari: otomatis oleh GitHub Actions dari pegadaian.co.id, ubslifestyle.com, galeri24.co.id, lotusarchi.com, dan hrtagold.id (EMASKU), serta manual lewat browser dari logammulia.com (Antam, D-87). Kurs JISDOR diambil dari VPS (D-85). Semuanya disimpan sebagai CSV di repository ini (*git-as-database*), lalu disajikan sebagai situs statis di Vercel.
 
-> **Status:** Fase 1 (pipeline harga ritel). Ketiga sumber ritel dijalankan otomatis setiap hari; notifikasi, karantina, dan backfill sudah aktif; observasi 7 hari menuju gerbang G1 sedang berjalan. Rencana lengkap di [`plan/`](./plan/README.md).
+> **Status (Januari 2027):** berjalan harian. Enam sumber harga ritel dan data makro aktif, dan situsnya tayang. Fase 5 (hardening) belum dimulai, dan Fase 7 (EMASKU) tinggal penutupan. Status per fase ada di [`plan/`](./plan/README.md).
 
 ## Dokumentasi
 
@@ -28,7 +28,7 @@ Pipeline berjalan sendiri lewat GitHub Actions. Bagian ini untuk saat ada yang p
 | Workflow | Kapan | Isi |
 | --- | --- | --- |
 | `scrape-retail` | Satu Cron Trigger Cloudflare (menit :20, D-67): 08.20 dan 09.20 jendela `day` (kosong selama Logam Mulia diisi manual, D-82); 11.20 Pegadaian & Galeri24 (`midday`); 13.20 + percobaan awal UBS, Lotus Archi & EMASKU (`afternoon`, D-89); 16.20 semua (+ makro hari kerja); 19.20 sweep primary semua sumber. Cadangan cron GitHub 04.15, 09.15 WIB | Slot `retry` hanya menjalankan sumber yang belum masuk atau masih carry-over (D-66); percobaan awal yang `stale` tidak membunyikan alarm. Watchdog 17.20 (Logam Mulia, Pegadaian, Galeri24) dan 23.20 WIB (semua kecuali EMASKU, alarm stale-nya belum diaktifkan) |
-| `ci` | Setiap push kode (bukan `data/**`) dan PR | Lint, typecheck, test |
+| `ci` | Setiap push kode (bukan `data/**`) dan PR | Lint, typecheck, test, cek data, build, dan e2e |
 | `backfill`, `quarantine`, `probe`, `notify-test` | Manual | Lihat di bawah |
 
 Cron GitHub sering terlambat berjam-jam (26–31 Okt 2026: ±6 jam). Run tetap menilai data terhadap **tanggal slot**, bukan jam saat run berjalan (D-27). Setiap run yang mengubah data membuat commit `data: …` dari `github-actions[bot]`, jadi `git pull` dulu sebelum bekerja di lokal.
@@ -37,7 +37,7 @@ Cron GitHub sering terlambat berjam-jam (26–31 Okt 2026: ±6 jam). Run tetap m
 
 Actions → **scrape-retail** → *Run workflow*:
 
-- `sources`: kosong = semua sumber aktif (Pegadaian dilewati sebelum 18.45 WIB), atau daftar dipisah koma, mis. `pegadaian`.
+- `sources`: daftar dipisah koma, mis. `pegadaian`. Kosong = semua sumber aktif kecuali Logam Mulia (diisi manual); UBS, Lotus Archi, dan EMASKU dilewati sebelum 12.00 WIB.
 - `force`: jalankan walau sumber itu sudah sukses hari ini.
 
 Dari terminal:
@@ -78,7 +78,7 @@ jq '.pegadaian' data/meta/status.json
 ```
 
 ```bash
-tail -n 5 data/meta/runs/2026.jsonl | jq -c '{source, slot, status, data_date, error_message}'
+tail -n 5 data/meta/runs/2027.jsonl | jq -c '{source, slot, status, data_date, error_message}'
 ```
 
 ### Saat ada Issue `pipeline-failure`
@@ -132,7 +132,7 @@ Actions → **backfill** → pilih `job`, opsional `from`/`to` (`YYYY-MM-DD`). S
 | `pegadaian-raw-brand` | Histori Lotus Archi (jual) dari arsip raw Pegadaian sejak Okt 2026, di-parse ulang dengan `pegadaian@1.2.0` (`--input data/raw/pegadaian`, hanya dari terminal, P6-08) | Sudah diimpor 17 Nov 2026 (138 baris, 23 tanggal 25 Okt–17 Nov) |
 | `galeri24-history` | Histori Galeri24 (jual + buyback Antam/UBS/Galeri24/Lotus Archi/Antam non-Pegadaian) sejak Feb 2024 dari `/api/gold-prices`; dua langkah lokal: `galeri24-download` lalu `backfill --input` (hanya dari terminal, P6-11) | Sudah diimpor 17 Nov 2026 (47.569 baris, 1.012 tanggal 1 Feb 2024–16 Nov 2026) |
 | `lotusarchi-history` | Histori Lotus Archi resmi (lotusarchi.com), 1 g jual + buyback per gram, dari respons penuh `wp-json/la/v1/harga-gold` sejak 27 Feb 2025 (`--input` = file `harga-gold.json` atau foldernya, hanya dari terminal, P6-09). Asumsi: `harga_emas` = harga jual keping 1 g (sama dengan "1 gr" di `harga-display`); tanggal ganda = revisi, `harga_id` terbesar menang | Sudah diimpor 17 Nov 2026 (489 baris, 489 tanggal 27 Feb 2025–17 Nov 2026) |
-| `worldbank`, `xaus`, `ecb`, `jisdor`, `annual-fx` | Seri makro | Fase 2 |
+| `worldbank`, `xaus`, `ecb`, `jisdor`, `annual-fx` | Seri makro | Sudah dijalankan (Fase 2) |
 
 Backfill tidak menimpa nilai yang sama, mencatat nilai yang berbeda sebagai revisi `source_changed`, dan tidak mengubah `status.json`.
 
@@ -237,7 +237,7 @@ Contoh potongan `series/logammulia-antam.json`:
 =IMPORTDATA("https://gold.hafidznrg.my.id/data/csv/xau_usd_oz.csv")
 ```
 
-Kolom CSV: `date, source, brand, product, variant, weight_g, location, sell_price, buyback_price, ...` (harga) dan `date, series, frequency, value, unit, ...` (makro). Alternatif lain: CSV mentah per tahun di GitHub, mis. `https://raw.githubusercontent.com/hafidznrg/gold-price-tracker/main/data/prices/logammulia/2026.csv` dan `.../main/data/macro/xau_usd_oz.csv`. Untuk JSON, pakai Apps Script (Extensions → Apps Script), lalu panggil `=GOLD_LATEST()` di sel:
+Kolom CSV: `date, source, brand, product, variant, weight_g, location, sell_price, buyback_price, ...` (harga) dan `date, series, frequency, value, unit, ...` (makro). Alternatif lain: CSV mentah per tahun di GitHub, mis. `https://raw.githubusercontent.com/hafidznrg/gold-price-tracker/main/data/prices/logammulia/2027.csv` dan `.../main/data/macro/xau_usd_oz.csv`. Untuk JSON, pakai Apps Script (Extensions → Apps Script), lalu panggil `=GOLD_LATEST()` di sel:
 
 ```js
 function GOLD_LATEST() {
@@ -256,4 +256,4 @@ Kode berlisensi [MIT](./LICENSE). Data harga adalah milik masing-masing penerbit
 
 ## Catatan data
 
-Harga adalah milik masing-masing penerbit (PT Antam Tbk, PT Pegadaian, PT Untung Bersama Sejahtera). Proyek ini non-komersial dan **bukan rekomendasi investasi**; harga resmi selalu mengacu ke situs penerbit.
+Harga adalah milik masing-masing penerbit (PT Antam Tbk, PT Pegadaian, PT Untung Bersama Sejahtera, Galeri24, Lotus Archi, PT Hartadinata Abadi Tbk). Proyek ini non-komersial dan **bukan rekomendasi investasi**; harga resmi selalu mengacu ke situs penerbit.
