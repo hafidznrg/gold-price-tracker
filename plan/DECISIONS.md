@@ -831,3 +831,11 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - `schedule:` sementara di `probe.yml` (P7-01) dicabut.
 - `stale_is_error_on_expected_day` tetap `false`; mengaktifkan alarm diputuskan terpisah.
 **Konsekuensi:** pada hari harga terbit pagi (±08.10–08.20 WIB), EMASKU tampil mulai 13.20, bukan 08.20. Slot 08.20 dan 09.20 WIB kini tanpa pekerjaan selama Logam Mulia diisi manual. Di hari libur, bila 13.20 masih harga lama, percobaan berikutnya baru 19.20.
+
+### D-90 — Pembaruan dependensi pengembangan dan GitHub Actions ke Node 24
+
+**Konteks:** audit 1 Jan 2027 menemukan 13 kerentanan (4 kritis, 3 tinggi), semuanya di alat tes dan lint, serta peringatan Node 20 dari action v4.
+**Keputusan:**
+- `vitest` 3 → 4.1.12 dan `typescript-eslint` → 8.79. `vite` ^7.3.8 dicantumkan eksplisit karena pnpm mengunci peer otomatis di versi lama yang rentan. Paket turunan lain dinaikkan lewat lockfile, tanpa `overrides`.
+- `checkout` v7, `cache` v6, `setup-node` v7, `upload-artifact` v7, `download-artifact` v8, `pnpm/action-setup` v5. Dipilih v5, bukan v6, agar bootstrap pnpm 10 tidak berubah. Node proyek tetap 22 (`.nvmrc`).
+**Konsekuensi:** `download-artifact` v8 menggagalkan langkah bila hash artifact tidak cocok (sebelumnya hanya peringatan).

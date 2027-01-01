@@ -110,8 +110,8 @@ description: Node + pnpm + dependensi
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v4          # versi dari field "packageManager" di package.json
-    - uses: actions/setup-node@v4
+    - uses: pnpm/action-setup@v5          # versi dari field "packageManager" di package.json
+    - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
         cache: pnpm
@@ -159,7 +159,7 @@ jobs:
       date: ${{ steps.plan.outputs.date }}
       has_work: ${{ steps.plan.outputs.has_work }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - id: plan
         run: >
@@ -180,11 +180,11 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Cache Playwright
         if: matrix.browser
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -202,7 +202,7 @@ jobs:
         env:
           RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           SCRAPER_USER_AGENT: ${{ vars.SCRAPER_USER_AGENT }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: out-${{ matrix.source }}
@@ -217,9 +217,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: out-*
           path: out                     # → out/out-{source}/…
@@ -247,7 +247,7 @@ jobs:
             sleep $((i * 10))
           done
           exit 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: run-summary
@@ -260,9 +260,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         continue-on-error: true         # merge bisa gagal sebelum upload
         with:
           name: run-summary
@@ -320,7 +320,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: >
           pnpm --filter scraper start backfill --job ${{ inputs.job }}
@@ -402,7 +402,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - run: pnpm typecheck

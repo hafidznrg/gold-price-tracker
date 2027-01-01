@@ -43,7 +43,7 @@ jobs:
       # logammulia harus ikut di run pemicu, agar run jendela malam tidak memulai putaran baru.
       TRIGGER_RUN_ID: ${{ github.event_name == 'workflow_run' && format('{0}-{1}', github.event.workflow_run.id, github.event.workflow_run.run_attempt) || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: .github/scripts
       - name: Coba ulang logammulia

@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         # Ujung cabang, bukan SHA pemicu: run data-write sebelumnya bisa sudah push (D-80).
         with:
           ref: ${{ github.ref }}
@@ -84,7 +84,7 @@ jobs:
             echo
             echo 'Diff lengkap (tanpa data/raw): artifact `backfill-diff` → `data.diff`.'
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && inputs.dry_run
         with:
           name: backfill-diff

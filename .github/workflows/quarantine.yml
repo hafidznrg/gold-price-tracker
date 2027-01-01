@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         # Ujung cabang, bukan SHA pemicu: run data-write sebelumnya bisa sudah push (D-80).
         with:
           ref: ${{ github.ref }}

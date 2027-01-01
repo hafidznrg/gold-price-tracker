@@ -44,7 +44,7 @@ jobs:
             && fromJSON('["ubslifestyle","pegadaian","logammulia","xaus","jisdor","worldbank","frankfurter","galeri24","lotusarchi","hrtagold"]')
             || fromJSON(format('["{0}"]', inputs.source)) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Lokasi runner
         run: |
@@ -52,7 +52,7 @@ jobs:
           echo "Runner: $(echo "$trace" | grep -E '^(loc|colo)=' | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Cache Playwright
         if: matrix.source == 'logammulia'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -67,7 +67,7 @@ jobs:
           --out "$GITHUB_WORKSPACE/out/probe-${{ matrix.source }}"
         env:
           SCRAPER_USER_AGENT: ${{ vars.SCRAPER_USER_AGENT }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: probe-${{ matrix.source }}
