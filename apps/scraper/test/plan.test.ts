@@ -465,7 +465,7 @@ describe('jadwal Cloudflare D-67 (konfigurasi asli, Sabtu 14 Nov 2026)', () => {
     r.matrix.include.filter((m) => m.early).map((m) => m.source);
   const ALL = ['ubslifestyle', 'pegadaian', 'galeri24', 'lotusarchi', 'logammulia', 'hrtagold'];
 
-  it('konfigurasi: pegadaian dan galeri24 midday; UBS dan Lotus afternoon; Logam Mulia day', () => {
+  it('konfigurasi: pegadaian dan galeri24 midday; UBS, Lotus, dan EMASKU afternoon; Logam Mulia day', () => {
     const win = Object.fromEntries(real.sources.map((s) => [s.id, s.schedule_window]));
     expect(win).toMatchObject({
       pegadaian: 'midday',
@@ -473,7 +473,7 @@ describe('jadwal Cloudflare D-67 (konfigurasi asli, Sabtu 14 Nov 2026)', () => {
       ubslifestyle: 'afternoon',
       lotusarchi: 'afternoon',
       logammulia: 'day',
-      hrtagold: 'day',
+      hrtagold: 'afternoon',
     });
   });
 
@@ -485,31 +485,49 @@ describe('jadwal Cloudflare D-67 (konfigurasi asli, Sabtu 14 Nov 2026)', () => {
     expect(plan(input(all)).sources).not.toContain('logammulia');
   });
 
-  it('08.20: Logam Mulia dan HRTA Gold (jendela day), early', () => {
+  it('08.20: hanya Logam Mulia (jendela day), early', () => {
     const r = run('20 1 * * *', '08:20');
-    expect(r).toMatchObject({ slot: 'retry', sources: ['logammulia', 'hrtagold'] });
-    expect(earlyOf(r)).toEqual(['logammulia', 'hrtagold']);
+    expect(r).toMatchObject({ slot: 'retry', sources: ['logammulia'] });
+    expect(earlyOf(r)).toEqual(['logammulia']);
   });
 
-  it('09.20: Logam Mulia dan HRTA Gold, bukan early', () => {
+  it('09.20: hanya Logam Mulia, bukan early', () => {
     const r = run('20 2 * * *', '09:20');
-    expect(r.sources).toEqual(['logammulia', 'hrtagold']);
+    expect(r.sources).toEqual(['logammulia']);
     expect(earlyOf(r)).toEqual([]);
   });
 
   it('11.20: day + midday', () => {
-    expect(run('20 4 * * *', '11:20').sources).toEqual([
-      'pegadaian',
-      'galeri24',
-      'logammulia',
-      'hrtagold',
-    ]);
+    expect(run('20 4 * * *', '11:20').sources).toEqual(['pegadaian', 'galeri24', 'logammulia']);
   });
 
-  it('13.20: day + midday, UBS dan Lotus Archi early', () => {
+  it('13.20: day + midday; UBS, Lotus Archi, dan EMASKU early', () => {
     const r = run('20 6 * * *', '13:20');
     expect(r.sources).toEqual(ALL);
-    expect(earlyOf(r)).toEqual(['ubslifestyle', 'lotusarchi']);
+    expect(earlyOf(r)).toEqual(['ubslifestyle', 'lotusarchi', 'hrtagold']);
+  });
+
+  it('EMASKU: harga kemarin di 13.20 dicoba lagi 16.20; Minggu tidak (D-89)', () => {
+    const hrta = real.sources.find((s) => s.id === 'hrtagold')!;
+    expect(hrta).toMatchObject({ update_calendar: 'mon_sat_id', accept_previous_day: false });
+    const stale = (day: string, last: string) =>
+      entry({
+        last_status: 'stale',
+        last_data_date: last,
+        last_success_at: `${last}T06:20:00Z`,
+        updated_at: `${day}T06:21:00Z`,
+      });
+    const sat = run('20 9 * * *', '16:20', { hrtagold: stale(SAT, '2026-11-13') });
+    expect(sat.sources).toContain('hrtagold');
+    const sunday = plan(
+      input({
+        config: real,
+        schedule: '20 9 * * *',
+        now: new Date('2026-11-15T16:20:00+07:00'),
+        status: { hrtagold: stale('2026-11-15', SAT) },
+      }),
+    );
+    expect(sunday.sources).not.toContain('hrtagold');
   });
 
   it('16.20: semua jendela, tanpa early; yang sudah sukses dilewati', () => {

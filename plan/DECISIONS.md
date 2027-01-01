@@ -616,7 +616,7 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - `schedule:` sementara di `probe.yml` dicabut; probe kembali hanya `workflow_dispatch`.
 **Konsekuensi:** watchdog dan run 16.20 WIB kini membunyikan alarm bila lotusarchi.com tidak terbit di hari kerja. Grafik web mengikuti kalender baru lewat `meta.json` (`update_calendar` dari config), jadi Sabtu tanpa data Lotus Archi tidak ditandai celah.
 
-### D-69 — Sumber `hrtagold` dan brand EMASKU (Hartadinata) (menjawab Q-8, Q-9, Q-11; Q-10 masih terbuka)
+### D-69 — Sumber `hrtagold` dan brand EMASKU (Hartadinata) (menjawab Q-8, Q-9, Q-11; Q-10 dijawab D-89)
 
 **Konteks:** PT Hartadinata Abadi Tbk menerbitkan harga emas batangan EMASKU (0,1–1.000 g; seri Gold dan Prime) di hrtagold.id lewat satu endpoint JSON publik tanpa token (`GET /api/v1/brandings/price/daily`), dengan jual dan buyback per keping untuk semua gramasi. EMASKU tidak ada di Galeri24 maupun Pegadaian. `robots.txt` mengembalikan HTML SPA (tidak ada aturan sebenarnya). Probe runner GitHub 21 Nov 2026 11.05 WIB (run 44864330585) lolos. Hasil P7-02: tidak ada endpoint histori yang terlihat dari situs (Q-8); Syarat & Ketentuan menyatakan "Harga yang tercantum sudah termasuk pajak" (Q-9, beda dengan Logam Mulia, D-24); §9 Kekayaan Intelektual melarang menyalin, mempublikasikan, dan mendistribusikan Konten HRTA (termasuk database) tanpa izin, klausul paling ketat di antara sumber proyek (Q-11).
 **Keputusan:**
@@ -820,3 +820,14 @@ Log keputusan produk dan teknis (format ringkas ala ADR). Keputusan baru ditamba
 - Kartu beranda mengambil pembanding dan spark dari sambungan yang sama. CSV dan `series[]` di `latest.json` tetap terpisah per `variant`.
 - Syarat "titik terendah/tertinggi 30 hari" tidak berubah: minimal 10 hari data (D-76), kini dinilai dari riwayat tersambung.
 **Konsekuensi:** pergantian label Januari berikutnya tidak perlu tindakan. Bila kelak harga antar tahun produksi berbeda, pergantian label tampak sebagai lonjakan harga pada hari itu.
+
+### D-89 — EMASKU pindah ke jendela sore, kalender Senin–Sabtu (menjawab Q-10, mengubah jadwal D-69)
+
+**Konteks:** pada 14 dari 20 hari terbit terakhir (9–31 Des 2026), harga EMASKU hari itu baru masuk pada sapuan 19.20 WIB. Log probe menunjukkan harga sudah tayang jauh lebih awal, umumnya ±11.30–13.35 WIB. Penyebabnya dua: sumber dijadwalkan di jendela `day`, dan dengan `accept_previous_day: true` run 08.20 yang hanya mendapat harga kemarin tercatat `success`, sehingga semua slot `retry` hari itu dilewati (`caughtUp`). Contoh 1 Jan 2027: harga tayang 09.24 WIB, tetapi situs masih menampilkan 31 Des sampai sapuan malam. Dari 21 Nov 2026 sampai 1 Jan 2027 EMASKU tidak pernah terbit hari Minggu, tetapi terbit pada 24–26 Des dan 1 Jan.
+**Keputusan (pemilik, 1 Jan 2027):**
+- `schedule_window: afternoon`: percobaan awal 13.20, lalu 16.20, dan sapuan 19.20 WIB. Cron Cloudflare tidak berubah.
+- `accept_previous_day: false`: harga kemarin menjadi `stale` (tanpa alarm), jadi slot berikutnya mencoba lagi. Memindah jendela saja tidak cukup.
+- `update_calendar: mon_sat_id`: Minggu dan hari libur tidak diwajibkan. Harga hari libur tetap diambil bila terbit.
+- `schedule:` sementara di `probe.yml` (P7-01) dicabut.
+- `stale_is_error_on_expected_day` tetap `false`; mengaktifkan alarm diputuskan terpisah.
+**Konsekuensi:** pada hari harga terbit pagi (±08.10–08.20 WIB), EMASKU tampil mulai 13.20, bukan 08.20. Slot 08.20 dan 09.20 WIB kini tanpa pekerjaan selama Logam Mulia diisi manual. Di hari libur, bila 13.20 masih harga lama, percobaan berikutnya baru 19.20.

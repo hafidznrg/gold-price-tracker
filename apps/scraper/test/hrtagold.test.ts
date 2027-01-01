@@ -256,6 +256,7 @@ describe('config', () => {
     const config = await loadConfig(ROOT);
     const s = config.sources.find((x) => x.id === 'hrtagold')!;
     expect(s).toMatchObject({ kind: 'prices', enabled: true, parser_version: '1.0.0' });
-    expect(s.accept_previous_day).toBe(true);
+    // Harga kemarin = stale agar retry sore mencoba lagi (D-89).
+    expect(s.accept_previous_day).toBe(false);
   });
 });

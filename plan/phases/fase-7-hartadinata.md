@@ -6,7 +6,7 @@
 | **Bergantung pada** | G1 (pipeline ritel stabil) dan G6 (pola sumber/brand baru dari Fase 6). Bisa jalan paralel dengan Fase 5 |
 | **Perkiraan usaha** | 3–4 hari kerja, ditambah observasi probe 5–7 hari di belakang (tanpa kerja aktif) |
 | **Gerbang keluar** | **G7** |
-| **Keputusan pemilik** | Q-11 (21 Nov 2026): aktifkan dan tampilkan, risiko klausul §9 diterima (D-69). Q-8 dan Q-9 terjawab; Q-10 terbuka sampai P7-08 |
+| **Keputusan pemilik** | Q-11 (21 Nov 2026): aktifkan dan tampilkan, risiko klausul §9 diterima (D-69). Q-8 dan Q-9 terjawab; Q-10 terjawab 1 Jan 2027 (D-89) |
 | **Riset** | [research/hartadinata.md](../research/hartadinata.md) |
 
 ## Ruang lingkup
@@ -113,7 +113,8 @@
   - `enabled: true`, satu run manual `scrape-retail` dengan `sources=hrtagold`, cek commit data + `status.json`. Watchdog membaca `config.sources`, jadi otomatis ikut dicek.
   - `catalog.yml` `active_from` = tanggal run pertama. Cabut `schedule:` probe sementara bila observasi selesai (P7-08).
   - Mulai hitung 7 hari G7.
-- [ ] **P7-08** Jadwal dan kalender final (menutup Q-10). — S
+- [x] **P7-08** Jadwal dan kalender final (menutup Q-10). — S
+  - *Selesai 1 Jan 2027 (D-89): `afternoon`, `mon_sat_id`, `accept_previous_day: false`; `schedule:` probe dicabut. Worker tidak berubah. Alarm stale belum diaktifkan.*
   - Dari observasi P7-01: `schedule_window` (`day` atau lain), `update_calendar` (`daily` / `mon_sat_id` / `business_days_id`), `stale_is_error_on_expected_day`. Perbarui `config/sources.yml`, `SCHEDULES` Worker bila jendela baru, dan hapus `schedule:` sementara di `probe.yml`.
   - Catat di D-69 (atau keputusan susulan, pola D-68). Bila jendela `day` ternyata terbit setelah 08.15 WIB pada banyak hari, pertimbangkan `midday`.
   - Bila Worker `apps/trigger` berubah → `wrangler deploy` setelah kode di `main` (catatan D-67).

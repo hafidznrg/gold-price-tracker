@@ -16,7 +16,7 @@
 # `schedule_window` (default `day`): jendela jadwal tempat sumber dijalankan (D-67). Cloudflare, WIB:
 #   day       — Logam Mulia terbit ±07.30–08.40: dicoba awal 08.20, lalu 09.20, 11.20, 13.20, 16.20
 #   midday    — harga final Pegadaian dan Galeri24 terbit ±10.05–11.01: 11.20, 13.20, 16.20
-#   afternoon — UBS dan Lotus Archi terbit ±12.00–16.30: percobaan awal 13.20 (tanpa alarm stale), 16.20
+#   afternoon — UBS, Lotus Archi, dan EMASKU terbit ±11.30–16.30: percobaan awal 13.20 (tanpa alarm stale), 16.20
 #   Slot 19.20 (primary) menyapu ulang day + midday + afternoon untuk menangkap revisi harga sore.
 #   Cadangan GitHub (retry): 04.15 WIB day+midday; 09.15 WIB day+midday+afternoon.
 #   evening / any — tidak dipakai lagi (D-67); `any` = ikut semua slot (D-42).
@@ -93,10 +93,10 @@ sources:
     url: https://hrtagold.id/api/v1/brandings/price/daily
     fetch_method: api
     workflow: scrape-retail
-    update_calendar: daily # sampel: Sabtu 21 Nov terbit; final setelah observasi (Q-10)
-    schedule_window: day # terbit 08.12 WIB (21 Nov); final setelah observasi
-    stale_is_error_on_expected_day: false # jadi true setelah kalender terbukti (pola D-68)
-    accept_previous_day: true
+    update_calendar: mon_sat_id # 21 Nov 2026 – 1 Jan 2027: terbit Senin–Sabtu, tidak pernah Minggu; libur nasional juga terbit tetapi tidak diwajibkan (D-89)
+    schedule_window: afternoon # harga hari itu sering baru terbit ±11.30–13.35 WIB; dicoba awal 13.20, lalu 16.20 (D-89)
+    stale_is_error_on_expected_day: false # alarm stale belum diaktifkan (D-89)
+    accept_previous_day: false # harga kemarin = stale, agar slot berikutnya mencoba lagi (D-89)
     parser_version: 1.0.0
     enabled: true # P7-07, 21 Nov 2026 (Q-11 diputuskan pemilik)
     notes: Satu GET JSON tanpa token yang mengisi hrtagold.id/id/gold-price (Gold + Prime). Jual dan buyback per keping untuk semua gramasi. Tanpa histori.

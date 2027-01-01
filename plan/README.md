@@ -70,7 +70,7 @@ flowchart LR
 | 4 | 13/13 selesai; P4-13 Kalkulator total harga beli yang bisa diubah + berat lain (FR-37, D-61, 15 Nov 2026). (P4-04 sudah terpenuhi oleh Spread P3-07): Explorer mode nilai/agregasi/isi celah, `derived/*`, Bandingkan + premi Antam sejak 2010 (D-38), Kelipatan, Kalkulator (D-39), API statis di README, fallback 1 g Logam Mulia. G4 menunggu audit Lighthouse mobile ulang di situs live (NFR-08) | 7 Nov 2026 | |
 | 5 | Belum mulai | | |
 | 6 | 17 Nov 2026: P6-01b–P6-05 dan P6-07–P6-13 selesai; `galeri24` dan `lotusarchi` aktif (histori Galeri24 47.569 baris, histori lotusarchi.com 489 tanggal). 21 Nov 2026: 13/14, P6-01 selesai dan jadwal final (D-68). Tersisa P6-06: pantau G6 7 hari (`galeri24` hijau 17–21 Nov, target 23 Nov) | 17 Nov 2026 | |
-| 7 | 21 Nov 2026: 14/15 (P7-01–P7-07, P7-09–P7-14 selesai; D-69 final). `hrtagold` aktif sejak 21 Nov 2026 (commit `39fc66b`, run pertama 44869032220: 17 Gold + 3 Prime, 0 karantina) dan EMASKU tampil di semua halaman web. Tersisa P7-08 (jadwal/kalender final, Q-10, setelah observasi probe ±26–28 Nov) dan P7-15 (penutupan); G7: 7 hari run hijau dari 21 Nov, target ±28 Nov | 21 Nov 2026 | |
+| 7 | 1 Jan 2027: 14/15, P7-08 selesai (D-89); tersisa P7-15 (penutupan). `hrtagold` aktif sejak 21 Nov 2026 (commit `39fc66b`, run pertama 44869032220: 17 Gold + 3 Prime, 0 karantina) dan EMASKU tampil di semua halaman web. | 21 Nov 2026 | |
 
 ## Riwayat revisi
 

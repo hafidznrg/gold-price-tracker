@@ -41,7 +41,7 @@ export const SCHEDULES: Partial<Record<Workflow, Record<string, ScheduleSlot>>> 
     '20 1 * * *': { slot: 'retry', windows: [], early: ['day'] },
     '20 2 * * *': { slot: 'retry', windows: ['day'] }, // Cloudflare 09.20 WIB
     '20 4 * * *': { slot: 'retry', windows: ['day', 'midday'] }, // Cloudflare 11.20 WIB
-    // Cloudflare 13.20 WIB: UBS dan Lotus Archi dicoba awal (belum tentu terbit).
+    // Cloudflare 13.20 WIB: UBS, Lotus Archi, dan EMASKU dicoba awal (belum tentu terbit).
     '20 6 * * *': { slot: 'retry', windows: ['day', 'midday'], early: ['afternoon'] },
     '20 9 * * *': { slot: 'retry', windows: ['day', 'midday', 'afternoon'] }, // Cloudflare 16.20 WIB
     // Cloudflare 19.20 WIB: sapuan, jalankan ulang semuanya (revisi harga sore).

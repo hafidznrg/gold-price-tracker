@@ -27,7 +27,7 @@ Pipeline berjalan sendiri lewat GitHub Actions. Bagian ini untuk saat ada yang p
 
 | Workflow | Kapan | Isi |
 | --- | --- | --- |
-| `scrape-retail` | Satu Cron Trigger Cloudflare (menit :20, D-67): 08.20 percobaan awal Logam Mulia & HRTA Gold (EMASKU); 09.20 Logam Mulia & HRTA Gold; 11.20 + Pegadaian & Galeri24 (`midday`); 13.20 + percobaan awal UBS & Lotus Archi; 16.20 semua (+ makro hari kerja); 19.20 sweep primary semua sumber. Cadangan cron GitHub 04.15, 09.15 WIB | Slot `retry` hanya menjalankan sumber yang belum masuk atau masih carry-over (D-66); percobaan awal yang `stale` tidak membunyikan alarm. Watchdog 17.20 (Logam Mulia, Pegadaian, Galeri24; HRTA Gold belum, alarm stale-nya mati sampai kalender final, P7-08) dan 23.20 WIB (semua) |
+| `scrape-retail` | Satu Cron Trigger Cloudflare (menit :20, D-67): 08.20 dan 09.20 jendela `day` (kosong selama Logam Mulia diisi manual, D-82); 11.20 Pegadaian & Galeri24 (`midday`); 13.20 + percobaan awal UBS, Lotus Archi & EMASKU (`afternoon`, D-89); 16.20 semua (+ makro hari kerja); 19.20 sweep primary semua sumber. Cadangan cron GitHub 04.15, 09.15 WIB | Slot `retry` hanya menjalankan sumber yang belum masuk atau masih carry-over (D-66); percobaan awal yang `stale` tidak membunyikan alarm. Watchdog 17.20 (Logam Mulia, Pegadaian, Galeri24) dan 23.20 WIB (semua kecuali EMASKU, alarm stale-nya belum diaktifkan) |
 | `ci` | Setiap push kode (bukan `data/**`) dan PR | Lint, typecheck, test |
 | `backfill`, `quarantine`, `probe`, `notify-test` | Manual | Lihat di bawah |
 

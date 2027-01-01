@@ -90,6 +90,7 @@
 - Pendekatan seperti P6-01: jadwal probe **sementara** (`schedule:` di `probe.yml`) yang mem-probe `hrtagold` beberapa kali sehari selama 5–7 hari, mencatat `updated_date` dan `price` 1 g per probe. Hasilnya menutup Q-10 dan menentukan `schedule_window` serta `update_calendar` final.
 - Usulan awal sebelum observasi: `schedule_window: day` (percobaan awal 08.20 WIB, retry 09.20 dan 11.20, D-67), `update_calendar: daily`, `stale_is_error_on_expected_day: false`, `accept_previous_day: true`. Alarm stale baru dihidupkan setelah kalender terbukti (pola `lotusarchi`, D-68).
 - **Temuan aktivasi (21 Nov 2026):** run pertama `scrape-retail` (44869032220) membaca `updated_date` 2026-11-21T11:39:52+07:00, sedangkan fetch lokal 08.30 WIB dan probe runner 11.05 WIB melihat 08:12:26 dengan harga 0,1 g dan 0,25 g identik. Jadi situs mengubah cap `updated_date` di tengah hari (revisi harga atau simpan ulang tanpa perubahan harga). P7-08 harus memutuskan slot mana yang dianggap "final" (dan apakah revisi intraday perlu ditangkap lewat retry, pola D-66/D-67).
+- **Hasil observasi (77 probe terjadwal, 21 Nov 2026 – 1 Jan 2027):** terbit Senin–Sabtu termasuk hari libur, tidak pernah Minggu; harga sering baru ±11.30–13.35 WIB. Observasi ditutup dan jadwal final di D-89.
 
 ## 5. Batasan data
 
@@ -108,7 +109,7 @@
 | Tanpa histori | Seri dimulai saat aktivasi; hanya bila Q-8 menemukan endpoint resmi (dari terminal lokal, owner approval seperti Q-7), buat job backfill terpisah |
 | Klausul Kekayaan Intelektual di Syarat & Ketentuan (larangan menyalin/mempublikasikan Konten HRTA) | Q-11: pemilik memutuskan sebelum aktivasi (P7-07). Opsi: minta izin tertulis ke HRTA, hanya arsip tanpa publikasi, atau tidak dilanjutkan |
 | Label "Harga Dasar" padahal sudah termasuk pajak | Q-9 terjawab (P7-02); catatan di web, tidak mengurangi/menambah pajak sendiri |
-| Jam terbit/kalender belum diketahui | Alarm stale mati sampai observasi selesai (Q-10); jendela `day` dengan retry D-67 |
+| Jam terbit berubah-ubah | Jendela `afternoon` dengan retry 16.20 dan sapuan 19.20 WIB (D-89); alarm stale belum diaktifkan |
 | Prime membingungkan atau menimpa Gold | Variant terpisah; uji `matchAcrossSources` dan Explorer |
 | Layout Hari ini: lima kartu batangan | Keputusan di P7-10 (lihat fase-7) |
 | Perubahan nama merek (EMASKU/HRTA Gold) | `source = hrtagold`, `brand = emasku`, label web mudah diubah |

@@ -75,7 +75,7 @@ Bila artifact `out-{source}` tidak ada (job scrape mati sebelum upload), `merge`
 | Cloudflare `20 1 * * *` (08.20 WIB, slot `retry`, percobaan awal jendela `day`, D-67) | Sumber jendela `day` (Logam Mulia) yang belum masuk; `stale` tidak dihitung kegagalan (kode 0, tanpa alarm) |
 | Cloudflare `20 2 * * *` (09.20 WIB, slot `retry`, jendela `day`) | Sumber jendela `day` yang hari ini belum `success`/`partial`, masih `stale`, atau masih carry-over (D-66) |
 | Cloudflare `20 4 * * *` (11.20 WIB, slot `retry`, jendela `day` + `midday`) | Seperti retry; jendela `midday` = Pegadaian dan Galeri24 (harga final ±10.05–11.01 WIB) |
-| Cloudflare `20 6 * * *` (13.20 WIB, slot `retry`, jendela `day` + `midday`, percobaan awal `afternoon`) | Seperti retry; sumber jendela `afternoon` (UBS Lifestyle, Lotus Archi) dicoba tanpa alarm bila `stale` |
+| Cloudflare `20 6 * * *` (13.20 WIB, slot `retry`, jendela `day` + `midday`, percobaan awal `afternoon`) | Seperti retry; sumber jendela `afternoon` (UBS Lifestyle, Lotus Archi, EMASKU) dicoba tanpa alarm bila `stale` |
 | Cloudflare `20 9 * * *` (16.20 WIB, slot `retry`, jendela `day` + `midday` + `afternoon`) | Seperti retry; `stale` UBS di sini memicu alarm |
 | Cloudflare `20 12 * * *` (19.20 WIB, slot `primary`, semua jendela) | **Sweep**: semua sumber dijalankan ulang untuk menangkap revisi sore (Pegadaian PER III, Galeri24, Logam Mulia) dan UBS yang terlambat |
 | GitHub `15 21 * * *` (04.15 WIB, tiba ±09–14 WIB) dan `15 2 * * *` (09.15 WIB, tiba ±14–19 WIB), slot `retry` | Cadangan bila Worker mati: masing-masing jendela `day` + `midday` dan `day` + `midday` + `afternoon` |
