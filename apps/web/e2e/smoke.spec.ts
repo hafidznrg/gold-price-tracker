@@ -564,6 +564,8 @@ test.describe('Spread', () => {
   test('spread per gramasi: tujuh sumber, ganti sumber, gramasi 1 g disorot', async ({ page }) => {
     await page.goto('/spread');
     const src = page.locator('#barSrc');
+    // allTextContents tidak menunggu: pastikan opsi sudah dimuat.
+    await expect(src.locator('option')).not.toHaveCount(0);
     // Opsi EMASKU ('Hartadinata · EMASKU') baru muncul setelah ada data hrtagold; sisanya tetap.
     const barOptions = (await src.locator('option').allTextContents()).filter(
       (t) => t !== 'Hartadinata · EMASKU',
