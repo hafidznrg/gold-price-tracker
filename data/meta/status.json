@@ -1,21 +1,21 @@
 {
   "galeri24": {
-    "last_run_id": "53277599815-1",
+    "last_run_id": "53296488620-1",
     "last_status": "success",
-    "last_success_at": "2027-01-02T09:20:40Z",
+    "last_success_at": "2027-01-02T12:21:04Z",
     "last_data_date": "2027-01-02",
     "consecutive_failures": 0,
-    "updated_at": "2027-01-02T09:21:23Z",
+    "updated_at": "2027-01-02T12:21:36Z",
     "carry_over": true
   },
   "hrtagold": {
-    "last_run_id": "53259369446-1",
+    "last_run_id": "53296488620-1",
     "last_status": "success",
-    "last_success_at": "2027-01-02T06:20:55Z",
+    "last_success_at": "2027-01-02T12:20:59Z",
     "last_data_date": "2027-01-02",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2027-01-02T06:21:22Z"
+    "updated_at": "2027-01-02T12:21:36Z",
+    "carry_over": false
   },
   "jisdor": {
     "last_run_id": "local-vps-20270101095004",
@@ -35,30 +35,30 @@
     "updated_at": "2027-01-02T06:03:47Z"
   },
   "lotusarchi": {
-    "last_run_id": "53259369446-1",
+    "last_run_id": "53296488620-1",
     "last_status": "stale",
     "last_success_at": "2027-01-01T12:20:48Z",
     "last_data_date": "2026-12-31",
     "consecutive_failures": 0,
-    "carry_over": false,
-    "updated_at": "2027-01-02T06:21:22Z"
+    "updated_at": "2027-01-02T12:21:36Z",
+    "carry_over": false
   },
   "pegadaian": {
-    "last_run_id": "53277599815-1",
+    "last_run_id": "53296488620-1",
     "last_status": "success",
-    "last_success_at": "2027-01-02T09:21:03Z",
+    "last_success_at": "2027-01-02T12:21:05Z",
     "last_data_date": "2027-01-02",
     "consecutive_failures": 0,
-    "updated_at": "2027-01-02T09:21:23Z",
+    "updated_at": "2027-01-02T12:21:36Z",
     "carry_over": true
   },
   "ubslifestyle": {
-    "last_run_id": "53277599815-1",
+    "last_run_id": "53296488620-1",
     "last_status": "stale",
     "last_success_at": "2027-01-01T12:20:48Z",
     "last_data_date": "2027-01-01",
     "consecutive_failures": 1,
-    "updated_at": "2027-01-02T09:21:23Z",
+    "updated_at": "2027-01-02T12:21:36Z",
     "carry_over": false
   },
   "worldbank": {
